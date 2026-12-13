@@ -122,7 +122,6 @@ function checklist(p, pr) {
       <div class="card"><table class="ck"><tr><th>REFEIÇÃO</th>${['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'].map((d) => `<th>${d}</th>`).join('')}</tr>
         ${refs.map((r) => `<tr><td><small>${esc(r.hora || '')}</small>${esc(r.nome)}</td>${caixas}</tr>`).join('')}
         <tr class="meta"><td><small>META</small>Água</td>${caixas}</tr><tr class="meta"><td><small>META</small>Treino</td>${caixas}</tr></table></div>
-      <section><h2><i></i>COMO FOI A SEMANA? <small>me conta no feedback de segunda</small></h2><div class="card linhas"></div></section>
       ${c.nutriNome ? `<div class="card sig"><div><span class="px" style="font-size:6.5pt;color:var(--mute)">NUTRICIONISTA</span><b>${esc(c.nutriNome)}</b><span style="font-size:9pt;color:var(--mute)">${['Nutricionista', c.nutriCrn && `CRN ${esc(c.nutriCrn)}`, c.nutriSite && esc(c.nutriSite)].filter(Boolean).join(' · ')}</span></div><img src="img/tubarao-azul.svg" alt=""></div>` : ''}
     </div></div>`;
 }
