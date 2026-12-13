@@ -1,0 +1,88 @@
+// Regras do consultório: pacientes, agenda, consultas, pesagens, pagamentos.
+import { S } from './store.js';
+import { hoje, addDias, difDias, br, semana, diaSemana, segundaDaSemana, brl } from './util.js';
+
+export const db = () => S.db;
+export const paciente = (id) => S.db.pacientes.find((p) => p.id === id);
+export const ativos = () => S.db.pacientes.filter((p) => p.ativo).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+export const primeiroNome = (p) => p.apelido || (p.nome || '').split(' ')[0];
+
+export const pesagensDe = (id) => S.db.pesagens.filter((x) => x.pacienteId === id).sort((a, b) => a.data.localeCompare(b.data));
+export const ultimaPesagem = (id) => pesagensDe(id).at(-1);
+export const consultasDe = (id) => S.db.consultas.filter((c) => c.pacienteId === id).sort((a, b) => a.data.localeCompare(b.data));
+export const concluidas = (id) => consultasDe(id).filter((c) => c.concluida);
+export const feedbacksDe = (id) => S.db.feedbacks.filter((f) => f.pacienteId === id).sort((a, b) => b.data.localeCompare(a.data));
+export const pagamentosDe = (id) => S.db.pagamentos.filter((f) => f.pacienteId === id);
+
+// Encontros do pacote atual.
+export const agenda = (p) => p.pacote?.agenda || [];
+export const proximo = (p) => { const a = agenda(p); const i = a.findIndex((x) => !x.feita); return i < 0 ? null : { ...a[i], i, n: a.length }; };
+export function consultaXdeN(p) {
+  const a = agenda(p); if (!a.length) return '—';
+  const feitas = a.filter((x) => x.feita).length;
+  return feitas === a.length ? `${a.length} de ${a.length} · fim` : `${feitas + 1} de ${a.length}`;
+}
+export function textoProximo(p) {
+  const x = proximo(p); if (!x) return { t: 'pacote concluído', i: true };
+  const d = `${semana[diaSemana(x.data)]} ${br(x.data)}`;
+  const extra = x.i === 0 ? ', 1º encontro' : x.i === x.n - 1 ? ', última do pacote' : '';
+  if (x.hora) return { t: `${d} às ${x.hora}${extra}`, i: false, semana: emEstaSemana(x.data) };
+  // Sem hora marcada: mostra a janela de retorno.
+  return { t: `entre ${br(addDias(x.data, -3))} e ${br(addDias(x.data, 3))}${extra}`, i: true, semana: emEstaSemana(x.data) };
+}
+export const emEstaSemana = (d) => { const s = segundaDaSemana(hoje()); return d >= s && d <= addDias(s, 6); };
+
+// Situação do pagamento de um paciente (pacote atual).
+export function situacaoPagamento(p) {
+  const ps = pagamentosDe(p.id).filter((x) => x.pacoteId === p.pacote?.id);
+  if (!ps.length) return { t: '—', c: '' };
+  const pagos = ps.filter((x) => x.pagoEm).length;
+  const atrasado = ps.some((x) => !x.pagoEm && x.vencimento < hoje());
+  if (pagos === ps.length) return { t: ps.length > 1 ? `Pago (${ps.length}x)` : 'Pago', c: 'ok' };
+  if (atrasado) return { t: pagos ? `${pagos} de ${ps.length} parcelas · atrasado` : 'Atrasado', c: 'bad' };
+  if (!pagos) return { t: 'Pendente', c: 'bad' };
+  return { t: `${pagos} de ${ps.length} parcelas`, c: '' };
+}
+
+// Último feedback recebido.
+export function textoFeedback(p) {
+  const f = feedbacksDe(p.id)[0];
+  if (!f) return { t: 'nenhum ainda', c: 'bad' };
+  const d = difDias(f.data, hoje());
+  return { t: d > 10 ? `${br(f.data)}, há ${d} dias` : br(f.data), c: d > 10 ? 'bad' : '' };
+}
+
+// Para resgatar: pacote acabou ou passou muito tempo sem consulta.
+export function paraResgatar() {
+  const lim = S.db.config.resgateDias || 30;
+  const out = [];
+  for (const p of S.db.pacientes) {
+    if (p.resgateIgnorado) continue;
+    const a = agenda(p); const x = proximo(p);
+    const ult = concluidas(p.id).at(-1)?.data;
+    if (!x && a.length) {
+      const fim = p.pacote.fim || a.at(-1).data; const d = difDias(fim, hoje());
+      if (d >= lim) out.push({ p, motivo: `pacote terminou há ${d} dias` });
+    } else if (x && p.ativo && x.data < hoje() && difDias(x.data, hoje()) >= lim) {
+      out.push({ p, motivo: `passou da data de retorno há ${difDias(x.data, hoje())} dias` });
+    } else if (!p.ativo && ult && difDias(ult, hoje()) >= lim) {
+      out.push({ p, motivo: `última consulta há ${difDias(ult, hoje())} dias` });
+    }
+  }
+  return out;
+}
+
+export const msg = (modelo, p, extra = {}) => Object.entries({ nome: primeiroNome(p), ...extra }).reduce((t, [k, v]) => t.replaceAll(`{${k}}`, v), modelo);
+export const descPagamento = (x) => `${x.descricao} ${brl(x.valor)}`;
+
+// Divide as anotações em ganchos: travessão, hífen solto ou quebra de linha.
+export const ganchos = (txt) => String(txt || '').split(/\n|\s[—–-]\s|^[—–-]\s*/m).map((x) => x.replace(/^[\s—–\-•]+/, '').trim()).filter(Boolean);
+
+// Bioimpedância: campos e rótulos.
+export const BIO = [
+  ['gord', '% gordura', '%'], ['mGord', 'Massa de gordura', 'kg'], ['musc', '% massa muscular', '%'], ['mMusc', 'Massa muscular', 'kg'],
+  ['mLivre', 'Massa livre de gordura', 'kg'], ['osso', 'Peso ósseo', 'kg'], ['visc', 'Gordura visceral', ''], ['agua', 'Água corporal', '%'], ['idadeMet', 'Idade metabólica', 'anos']
+];
+export const CIRC = [['cintura', 'Cintura'], ['abdomen', 'Abdômen'], ['quadril', 'Quadril'], ['torax', 'Tórax'], ['bracoD', 'Braço D'], ['bracoE', 'Braço E'], ['coxaD', 'Coxa D'], ['coxaE', 'Coxa E'], ['pant', 'Panturrilha']];
+export const DOBRAS = [['triceps', 'Tríceps'], ['biceps', 'Bíceps'], ['subesc', 'Subescapular'], ['suprail', 'Suprailíaca'], ['abd', 'Abdominal'], ['coxa', 'Coxa'], ['peit', 'Peitoral'], ['axilar', 'Axilar média']];
+export const imc = (peso, alt) => (peso > 0 && alt > 0 ? peso / ((alt / 100) ** 2) : NaN);

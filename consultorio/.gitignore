@@ -1,0 +1,4 @@
+# Dados de pacientes NUNCA entram no repositório.
+dados.json
+backups/
+consultorio-copia-*.json
