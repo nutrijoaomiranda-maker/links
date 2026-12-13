@@ -23,6 +23,11 @@ export function render() {
         </div>
         <p class="q" style="margin:0">Trocar de pasta: se a nova pasta já tiver um <code>dados.json</code>, o app abre ele; se não tiver, começa vazio. Para levar os dados junto, baixe uma cópia antes e restaure depois.</p>
       </div>`)}
+      ${janela('Assinatura do PDF', `<div class="pad"><div class="grid">
+        ${campo('Nome', `<input class="field" data-in="msg" data-k="nutriNome" value="${esc(c.nutriNome || '')}">`)}
+        ${campo('CRN', `<input class="field" data-in="msg" data-k="nutriCrn" value="${esc(c.nutriCrn || '')}">`)}
+        ${campo('Site ou @', `<input class="field" data-in="msg" data-k="nutriSite" value="${esc(c.nutriSite || '')}">`)}
+      </div><span class="q">Aparece no fim do PDF do paciente. Deixe o nome em branco para não mostrar.</span></div>`)}
       ${janela('Mensagens prontas do WhatsApp', `<div class="pad">
         ${ta('msgFeedback', 'Pedido de feedback (segunda-feira)', '{nome} vira o primeiro nome ou apelido do paciente.')}
         ${ta('msgResgate', 'Resgate de paciente sumido', '')}

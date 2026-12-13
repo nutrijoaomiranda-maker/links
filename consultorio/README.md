@@ -21,7 +21,7 @@ Coloque essa pasta dentro do Google Drive ou do OneDrive para ter backup na nuve
 - **Pesagens**: peso, bioimpedância, circunferências, dobras e histórico.
 - **Prescrição**: refeições, opções, medidas caseiras + gramas, trocas e cálculo do dia.
 - **Planos e pagamentos**: recebido, a receber, pendentes e preços dos planos.
-- **PDF do paciente**: próxima etapa.
+- **PDF do paciente**: missões, destaques, evolução, plano alimentar e checklist, com a marca Shark Squad. Imprimir → Salvar como PDF.
 
 ## Base de alimentos
 

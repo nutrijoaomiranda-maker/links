@@ -10,8 +10,9 @@ import * as pesagens from './telas/pesagens.js';
 import * as prescricao from './telas/prescricao.js';
 import * as planos from './telas/planos.js';
 import * as config from './telas/config.js';
+import * as pdf from './telas/pdf.js';
 
-const telas = { pacientes, cadastro, consulta, pesagens, prescricao, planos, config };
+const telas = { pacientes, cadastro, consulta, pesagens, prescricao, planos, config, pdf };
 const view = document.getElementById('view');
 const nav = document.getElementById('nav');
 let atual = null, ultimaTela = '';
@@ -21,7 +22,7 @@ const rota = () => { const [, nome = 'pacientes', id = ''] = location.hash.split
 export const pacienteDaRota = () => rota().id;
 
 function menu(nome, id) {
-  const comPaciente = (t) => (id && ['consulta', 'pesagens', 'prescricao', 'cadastro'].includes(nome) ? `#/${t}/${id}` : `#/${t}`);
+  const comPaciente = (t) => (id && ['consulta', 'pesagens', 'prescricao', 'cadastro', 'pdf'].includes(nome) ? `#/${t}/${id}` : `#/${t}`);
   const b = (href, t, on) => `<a class="btn ${on ? 'on' : ''}" href="${href}">${t}</a>`;
   const itens = [
     b('#/pacientes', 'Pacientes', nome === 'pacientes' || nome === 'cadastro'),
@@ -29,7 +30,7 @@ function menu(nome, id) {
     b(comPaciente('prescricao'), 'Prescrição', nome === 'prescricao'),
     b('#/planos', 'Planos e pagamentos', nome === 'planos')
   ];
-  if (nome === 'consulta' || nome === 'prescricao' || nome === 'pesagens') itens.push('<button class="btn" disabled title="Vem na próxima etapa">PDF do paciente (em breve)</button>');
+  if (['consulta', 'prescricao', 'pesagens', 'pdf'].includes(nome)) itens.push(b(comPaciente('pdf'), 'PDF do paciente', nome === 'pdf'));
   itens.push('<span class="sp"></span>', b('#/config', 'Pasta e backup', nome === 'config'));
   nav.innerHTML = itens.join('');
 }

@@ -1,0 +1,92 @@
+/* PDF do paciente (marca Shark Squad). Na tela é uma prévia; na impressão vira o PDF. */
+@font-face{font-family:SSPixel;src:url(../fonts/PressStart2P-400.woff2) format('woff2')}
+@font-face{font-family:SSMont;src:url(../fonts/Montserrat.woff2) format('woff2');font-weight:400 800}
+.doc{--navy:#0A1628;--blue:#0066FF;--blue2:#004DCC;--cyan:#00CFFF;--yellow:#FFD700;--green:#00A862;--red:#E0344A;--mute:#5A6478;--line:#D5DCE8;--tint:#F2F6FC;
+  width:210mm;max-width:100%;margin:0 auto;background:#fff;color:var(--navy);font:400 10pt/1.45 SSMont,Montserrat,sans-serif;box-shadow:0 0 0 2px #000,8px 8px 0 #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.doc *{box-sizing:border-box}
+.doc .px{font-family:SSPixel,monospace;letter-spacing:.02em}
+.doc .pg{padding-bottom:8mm}
+.doc .pg+.pg{border-top:6px dashed #808080}
+.doc .top{background:var(--navy);color:#fff;padding:8mm 14mm 7mm;display:flex;gap:7mm;align-items:center;position:relative}
+.doc .top::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff55 .5px,transparent .6px);background-size:7mm 6mm;opacity:.7}
+.doc .top>*{position:relative}
+.doc .marca{display:flex;align-items:center;gap:5mm}
+.doc .marca img{width:34mm;image-rendering:pixelated}
+.doc .marca .w{font:400 14pt/1.3 SSPixel;color:#fff}
+.doc .marca .w small{display:block;font-size:6.5pt;color:var(--cyan);margin-top:2.5mm}
+.doc .who{margin-left:auto;text-align:right}
+.doc .who b{display:block;font:800 17pt/1.15 SSMont;letter-spacing:-.01em}
+.doc .who span{display:block;font-size:9pt;color:#C9D6EA}
+.doc .pixbar{height:3mm;background:repeating-linear-gradient(90deg,var(--blue) 0 3mm,var(--cyan) 3mm 6mm,var(--blue2) 6mm 9mm)}
+.doc .mini{background:var(--navy);color:#fff;padding:5mm 14mm;display:flex;align-items:center;gap:4mm}
+.doc .mini img{width:16mm;image-rendering:pixelated}
+.doc .mini .px{font-size:8pt;color:var(--cyan)}
+.doc .mini .who{font-size:9pt;color:#C9D6EA}.doc .mini .who b{display:inline;font:700 9pt SSMont;color:#fff}
+.doc .corpo{padding:7mm 14mm 0;display:flex;flex-direction:column;gap:6mm}
+.doc h2{display:flex;align-items:center;gap:3mm;font:400 9pt SSPixel,monospace;color:var(--navy);margin:0 0 3mm}
+.doc h2 i{width:3mm;height:3mm;background:var(--blue);box-shadow:3mm 0 0 var(--cyan);margin-right:3mm;flex:0 0 auto}
+.doc h2 small{font:500 8.5pt SSMont;color:var(--mute);margin-left:auto}
+.doc .card{border:2px solid var(--navy);box-shadow:1.4mm 1.4mm 0 var(--navy);background:#fff}
+.doc .lead{font-size:10pt;color:var(--mute);margin:0}
+.doc ul.mis{margin:0;padding:0}
+.doc .mis li{list-style:none;display:flex;gap:4mm;align-items:center;padding:3mm 4mm;border-top:1px dashed var(--line);font-size:11pt}
+.doc .mis li:first-child{border-top:0}
+.doc .box{width:5mm;height:5mm;border:2px solid var(--navy);background:#fff;flex:0 0 auto;display:inline-block;vertical-align:middle}
+.doc .mis .n{font:400 7pt SSPixel;color:var(--blue);width:8mm}
+.doc .dest{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.doc .dest div{background:var(--tint);border-left:2mm solid var(--cyan);padding:3mm 4mm;font-size:10pt;break-inside:avoid}
+.doc .dest div.Positivo{border-color:var(--yellow)}
+.doc .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+.doc .stat{padding:3.5mm 4mm}
+.doc .stat .px{font-size:6.5pt;color:var(--mute);display:block;margin-bottom:2mm}
+.doc .stat b{font:800 19pt/1 SSMont;display:block}.doc .stat b small{font-size:11pt}
+.doc .stat em{font-style:normal;font-weight:700;font-size:9pt}
+.doc .bom{color:var(--green)}.doc .ruim{color:var(--red)}.doc .neutro{color:var(--mute)}
+.doc .chart{padding:4mm 4mm 2mm;break-inside:avoid}
+.doc table.mt{width:100%;border-collapse:collapse;font-size:9.5pt;margin-top:2mm}
+.doc .mt th{font:400 6.5pt SSPixel;color:#fff;background:var(--navy);text-align:right;padding:2mm 3mm}
+.doc .mt th:first-child,.doc .mt td:first-child{text-align:left}
+.doc .mt td{padding:1.8mm 3mm;text-align:right;border-bottom:1px solid var(--line)}
+.doc .mt td.now{background:#E6F6FF;font-weight:700}
+.doc .meals{display:flex;flex-direction:column;gap:5mm}
+.doc .meal{break-inside:avoid}
+.doc .meal .hd{background:var(--navy);color:#fff;display:flex;align-items:center;gap:4mm;padding:2.4mm 4mm}
+.doc .meal .hd .px{font-size:9pt;color:var(--yellow)}
+.doc .meal .hd b{font:700 11pt SSMont}
+.doc .meal .hd small{margin-left:auto;font-size:8.5pt;color:#C9D6EA}
+.doc .opts{display:grid;grid-template-columns:repeat(var(--n,1),1fr)}
+.doc .opt{padding:3mm 4mm}
+.doc .opt+.opt{border-left:2px dashed var(--line)}
+.doc .opt .ol{font:400 6.5pt SSPixel;color:var(--blue);margin-bottom:2mm}
+.doc .it{display:flex;gap:2.5mm;padding:1.3mm 0;align-items:baseline}
+.doc .it::before{content:"";width:1.6mm;height:1.6mm;background:var(--cyan);flex:0 0 auto;transform:translateY(-.4mm)}
+.doc .it .g{color:var(--mute);font-size:8.5pt;margin-left:auto;white-space:nowrap}
+.doc .sub{margin:0 0 1.2mm 4mm;font-size:8.5pt;color:var(--mute)}
+.doc .sub b{color:var(--navy);font-weight:600}
+.doc .obs{background:#FFF8D6;border-top:2px solid var(--yellow);padding:2mm 4mm;font-size:9pt;white-space:pre-wrap}
+.doc table.ck{width:100%;border-collapse:separate;border-spacing:0}
+.doc .ck th{font:400 7pt SSPixel;color:#fff;background:var(--navy);padding:3mm 2mm;text-align:center}
+.doc .ck th:first-child{text-align:left;padding-left:4mm}
+.doc .ck td{border-bottom:1px dashed var(--line);padding:3mm 2mm;text-align:center}
+.doc .ck td:first-child{text-align:left;padding-left:4mm;font-weight:600}
+.doc .ck td:first-child small{display:block;font:400 6.5pt SSPixel;color:var(--blue);margin-bottom:1mm}
+.doc .ck tr.meta td{background:var(--tint)}
+.doc .linhas{height:60mm;background:repeating-linear-gradient(#fff 0 9mm,var(--line) 9mm calc(9mm + 1px))}
+.doc .sig{display:flex;justify-content:space-between;align-items:center;gap:6mm;padding:4mm 5mm;break-inside:avoid}
+.doc .sig b{font:800 12pt SSMont;display:block}
+.doc .sig img{width:26mm;image-rendering:pixelated}
+.doc .vazio{color:var(--mute);font-style:italic;padding:3mm 4mm}
+.doc .rod{display:none}
+
+@media print{
+  @page{size:A4;margin:10mm 0 13mm;
+    @bottom-left{content:"SHARK SQUAD · KEEP MOVING.";font:400 6.5pt SSPixel,monospace;color:#0A1628;padding-left:14mm}
+    @bottom-right{content:"página " counter(page) " de " counter(pages);font:400 8pt SSMont,sans-serif;color:#5A6478;padding-right:14mm}}
+  @page :first{margin-top:0}
+  html,body{background:#fff!important;padding:0!important;margin:0!important}
+  body>*:not(.app),.app>*:not(.body),.body>*:not(.doc),.naoimprime{display:none!important}
+  .app,.app.win,.body{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;max-width:none!important;background:#fff!important;display:block!important}
+  .doc{width:auto;box-shadow:none;margin:0}
+  .doc .pg{padding-bottom:0}
+  .doc .pg+.pg{border-top:0;break-before:page}
+}

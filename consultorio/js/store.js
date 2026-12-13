@@ -24,7 +24,8 @@ export function vazio() {
         { id: 'anu', nome: 'Anual', meses: 12, encontros: 6, valor: 2500 }
       ],
       categorias: ['Positivo', 'Negativo', 'Geral', 'Dever de casa'],
-      favoritos: []
+      favoritos: [],
+      nutriNome: 'João Miranda', nutriCrn: '22103660', nutriSite: 'sharksquad.com.br'
     },
     pacientes: [], consultas: [], pesagens: [], feedbacks: [], feedbackEnvios: {},
     prescricoes: [], meusAlimentos: [], minhasMedidas: {}, pagamentos: []
