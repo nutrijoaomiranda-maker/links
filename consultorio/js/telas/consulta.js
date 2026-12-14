@@ -26,7 +26,7 @@ function cola(p, ant, c) {
   const feeds = M.feedbacksDe(p.id).filter((f) => (ant ? f.data >= ant.data : true)).flatMap((f) => f.pontos.map((t) => ({ d: f.data, t })));
   const fb = feeds.length ? `<div><h2 style="margin-bottom:6px">Dos feedbacks semanais</h2><ul class="cola">${feeds.map((x) => `<li><span class="q" style="min-width:42px">${br(x.d)}</span>${esc(x.t)}</li>`).join('')}</ul></div>` : '';
   if (!ant) return `<div><h2>Primeira consulta</h2><p style="margin:6px 0 0">Ainda não tem consulta passada. ${p.objetivo ? `Objetivo: <b>${esc(p.objetivo)}</b>.` : ''} ${(p.tags || []).length ? `Etiquetas: ${p.tags.map(esc).join(', ')}.` : ''}</p></div>${fb}`;
-  const g = Object.entries(ant.ganchos || {}).filter(([t]) => M.ganchos(ant.notas).includes(t));
+  const g = Object.entries(ant.ganchos || {}).filter(([t, x]) => !x.oculto && M.ganchos(ant.notas).includes(t));
   const dever = g.filter(([, x]) => x.cat === DEVER).map(([t]) => t);
   const estrela = g.filter(([, x]) => x.star && x.cat !== DEVER).map(([t]) => t);
   const st = c?.deverStatus || {};
@@ -38,7 +38,21 @@ function cola(p, ant, c) {
     </div>
     <div><h2 style="margin-bottom:6px">Para puxar o gancho</h2>
       <ul class="cola">${estrela.map((t) => `<li><span class="warn">★</span>${esc(t)}</li>`).join('') || '<li class="q">Nada com ★ na consulta passada.</li>'}</ul></div>
+    ${organizadas(ant)}
     ${fb}`;
+}
+
+// Todas as anotações da consulta passada, já organizadas por categoria (sem as que ela tirou).
+function organizadas(ant) {
+  const gs = M.ganchos(ant.notas).filter((t) => !ant.ganchos?.[t]?.oculto);
+  if (!gs.length) return '';
+  const grupos = {};
+  for (const t of gs) { const k = ant.ganchos?.[t]?.cat || 'Sem categoria'; (grupos[k] ||= []).push(t); }
+  const ordem = [...S.db.config.categorias.filter((n) => n !== DEVER), 'Sem categoria'].filter((k) => grupos[k]);
+  if (!ordem.length) return '';
+  return `<details open><summary style="cursor:pointer"><h2 style="display:inline">Anotações da consulta passada</h2></summary>
+      ${ordem.map((k) => `<div style="margin-top:8px"><b style="font-size:14px">${esc(k)}</b><ul class="cola">${grupos[k].map((t) => `<li><span class="q">•</span>${esc(t)}</li>`).join('')}</ul></div>`).join('')}
+    </details>`;
 }
 
 function indicadores(p, ant, c) {
@@ -84,15 +98,19 @@ function indicadores(p, ant, c) {
 
 function organizador(c) {
   const cats = S.db.config.categorias;
-  const gs = M.ganchos(c?.notas);
+  const todos = M.ganchos(c?.notas);
+  const gs = todos.filter((t) => !c.ganchos[t]?.oculto);
+  const fora = todos.filter((t) => c.ganchos[t]?.oculto);
   return janela('Organizar anotações', `<div class="pad" style="padding:8px 6px">
     ${gs.map((t) => { const x = c.ganchos[t] || {}; return `<div class="flex"><div class="field" style="flex:1 1 300px;padding:6px 10px;font-size:15px">${esc(t)}</div>
       <span class="flex" style="gap:3px">${cats.map((n) => `<button class="btn sm ${x.cat === n ? 'on' : ''}" data-a="cat" data-t="${esc(t)}" data-n="${esc(n)}">${esc(n)}</button>`).join('')}
       <button class="btn sm ${x.star ? 'on warn' : ''}" data-a="star" data-t="${esc(t)}" title="Levar para a cola da próxima consulta" aria-label="Levar para a cola da próxima consulta" style="width:34px">★</button>
-      <button class="btn sm ${x.eye ? 'on' : ''}" data-a="eye" data-t="${esc(t)}" title="Mostrar no PDF do paciente" aria-label="Mostrar no PDF do paciente" style="width:34px;${x.eye ? 'color:var(--navy)' : 'color:#808080'}">${OLHO}</button></span></div>`; }).join('') || '<div class="q">Escreva no bloco de notas e os ganchos aparecem aqui.</div>'}
+      <button class="btn sm ${x.eye ? 'on' : ''}" data-a="eye" data-t="${esc(t)}" title="Mostrar no PDF do paciente" aria-label="Mostrar no PDF do paciente" style="width:34px;${x.eye ? 'color:var(--navy)' : 'color:#808080'}">${OLHO}</button>
+      <button class="btn sm" data-a="tirar" data-t="${esc(t)}" title="Tirar da organização (o texto continua no bloco de notas)" aria-label="Tirar da organização" style="width:34px">✕</button></span></div>`; }).join('') || '<div class="q">Escreva no bloco de notas e os ganchos aparecem aqui.</div>'}
+    ${fora.length ? `<details style="padding-top:6px"><summary class="q" style="cursor:pointer">Tirados da organização (${fora.length})</summary>${fora.map((t) => `<div class="flex" style="padding:3px 0"><span class="q" style="flex:1 1 300px;text-decoration:line-through">${esc(t)}</span><button class="btn sm" data-a="voltar" data-t="${esc(t)}">Voltar</button></div>`).join('')}</details>` : ''}
     <div class="flex" style="justify-content:space-between;padding-top:8px;border-top:1px dotted #808080">
       <span class="flex"><label for="novacat" style="font-size:14px">Nova opção:</label><input id="novacat" class="field" placeholder="ex.: Treino" style="width:180px"><button class="btn strong" data-a="novaCat">+ Adicionar</button></span>
-    </div></div>`, { dir: '★ cola da próxima · olho = vai para o PDF · o resto fica só para você' });
+    </div></div>`, { dir: '★ cola da próxima · olho = vai para o PDF · ✕ tira da organização · o resto fica só para você' });
 }
 
 export function render(id) {
@@ -136,13 +154,15 @@ export function acoes(id) {
     cat: (el) => { const x = g(el.dataset.t); x.cat = x.cat === el.dataset.n ? null : el.dataset.n; salvar(); re(); },
     star: (el) => { const x = g(el.dataset.t); x.star = !x.star; salvar(); re(); },
     eye: (el) => { const x = g(el.dataset.t); x.eye = !x.eye; salvar(); re(); },
+    tirar: (el) => { const x = g(el.dataset.t); x.oculto = true; salvar(); re(); toast('Tirado da organização. O texto continua no bloco de notas.'); },
+    voltar: (el) => { const x = g(el.dataset.t); x.oculto = false; salvar(); re(); },
     novaCat: () => { const v = document.getElementById('novacat').value.trim(); if (v && !S.db.config.categorias.includes(v)) { S.db.config.categorias.push(v); salvar(); } re(); },
     dever: (el) => { const c = atual(id, true); const k = +el.dataset.k; c.deverStatus[el.dataset.t] = c.deverStatus[el.dataset.t] === k ? undefined : k; salvar(); re(); },
     sente: (el) => { const c = atual(id, true); const ord = [undefined, 1, 0, -1]; const v = c.sente[el.dataset.n]; c.sente[el.dataset.n] = ord[(ord.indexOf(v) + 1) % 4]; salvar(); re(); },
     concluir: () => {
       const c = atual(id, false); if (!c) return;
       const gs = M.ganchos(c.notas);
-      if (!gs.some((t) => c.ganchos[t]?.cat === DEVER || c.ganchos[t]?.star) && !confirm('Nenhum gancho com ★ nem dever de casa. A cola da próxima consulta vai ficar vazia. Concluir mesmo assim?')) return;
+      if (!gs.some((t) => !c.ganchos[t]?.oculto && (c.ganchos[t]?.cat === DEVER || c.ganchos[t]?.star)) && !confirm('Nenhum gancho com ★ nem dever de casa. A cola da próxima consulta vai ficar vazia. Concluir mesmo assim?')) return;
       c.concluida = true; c.data = hoje();
       const p = M.paciente(id); const x = M.proximo(p);
       if (x) { p.pacote.agenda[x.i].feita = true; c.encontro = x.i; }

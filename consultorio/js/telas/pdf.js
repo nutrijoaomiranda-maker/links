@@ -45,14 +45,14 @@ const mini = (titulo, p, extra = '') => `<header class="mini"><img src="img/tuba
 
 function missoes(c) {
   if (!c) return '';
-  const gs = M.ganchos(c.notas).filter((t) => c.ganchos?.[t]?.cat === DEVER);
+  const gs = M.ganchos(c.notas).filter((t) => !c.ganchos?.[t]?.oculto && c.ganchos?.[t]?.cat === DEVER);
   if (!gs.length) return '';
   return `<section><h2><i></i>SUAS MISSÕES <small>até o próximo encontro · marque quando cumprir</small></h2>
     <ul class="card mis">${gs.map((t, i) => `<li><span class="px n">${String(i + 1).padStart(2, '0')}</span><span class="box"></span>${esc(t)}</li>`).join('')}</ul></section>`;
 }
 function destaques(c) {
   if (!c) return '';
-  const gs = M.ganchos(c.notas).filter((t) => c.ganchos?.[t]?.eye && c.ganchos[t].cat !== DEVER);
+  const gs = M.ganchos(c.notas).filter((t) => !c.ganchos?.[t]?.oculto && c.ganchos?.[t]?.eye && c.ganchos[t].cat !== DEVER);
   if (!gs.length) return '';
   return `<section><h2><i></i>DESTAQUES DA CONSULTA</h2><div class="dest">${gs.map((t) => { const cat = c.ganchos[t].cat; const r = ROTULO[cat];
     return `<div class="${esc(cat || '')}">${r ? `<b>${r}:</b> ` : ''}${esc(t)}</div>`; }).join('')}</div></section>`;
