@@ -25,6 +25,7 @@
 .doc .corpo{padding:7mm 14mm 0;display:flex;flex-direction:column;gap:6mm}
 .doc h2{display:flex;align-items:center;gap:3mm;font:400 9pt SSPixel,monospace;color:var(--navy);margin:0 0 3mm}
 .doc h2 i{width:3mm;height:3mm;background:var(--blue);box-shadow:3mm 0 0 var(--cyan);margin-right:3mm;flex:0 0 auto}
+.doc h2.plnome{font-size:10.5pt;margin-bottom:4mm}
 .doc h2 small{font:500 8.5pt SSMont;color:var(--mute);margin-left:auto}
 .doc .card{border:2px solid var(--navy);box-shadow:1.4mm 1.4mm 0 var(--navy);background:#fff}
 .doc .lead{font-size:10pt;color:var(--mute);margin:0}

@@ -1,6 +1,6 @@
 // Regras do consultório: pacientes, agenda, consultas, pesagens, pagamentos.
 import { S } from './store.js';
-import { hoje, addDias, difDias, br, semana, diaSemana, segundaDaSemana, brl } from './util.js';
+import { uid, hoje, addDias, difDias, br, semana, diaSemana, segundaDaSemana, brl } from './util.js';
 
 export const db = () => S.db;
 export const paciente = (id) => S.db.pacientes.find((p) => p.id === id);
@@ -86,3 +86,13 @@ export const BIO = [
 export const CIRC = [['cintura', 'Cintura'], ['abdomen', 'Abdômen'], ['quadril', 'Quadril'], ['torax', 'Tórax'], ['bracoD', 'Braço D'], ['bracoE', 'Braço E'], ['coxaD', 'Coxa D'], ['coxaE', 'Coxa E'], ['pant', 'Panturrilha']];
 export const DOBRAS = [['triceps', 'Tríceps'], ['biceps', 'Bíceps'], ['subesc', 'Subescapular'], ['suprail', 'Suprailíaca'], ['abd', 'Abdominal'], ['coxa', 'Coxa'], ['peit', 'Peitoral'], ['axilar', 'Axilar média']];
 export const imc = (peso, alt) => (peso > 0 && alt > 0 ? peso / ((alt / 100) ** 2) : NaN);
+
+// Planejamentos de uma prescrição (ex.: dia sem treino, dia de treino). Converte o formato antigo (um plano só).
+export function planosDe(rx) {
+  if (!rx) return [];
+  if (!rx.planos) {
+    rx.planos = [{ id: uid(), nome: 'Plano principal', metaKcal: rx.metaKcal || 0, obsGeral: rx.obsGeral || '', refeicoes: rx.refeicoes || [] }];
+    delete rx.refeicoes; delete rx.metaKcal; delete rx.obsGeral;
+  }
+  return rx.planos;
+}

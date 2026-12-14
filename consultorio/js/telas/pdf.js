@@ -97,7 +97,7 @@ function evolucao(p) {
     <div class="card chart" style="margin-top:5mm">${graf}${tabela}</div></section>`;
 }
 
-function plano(p, pr) {
+function plano(p, v, pr, varios) {
   if (!pr || !pr.refeicoes.length) return '';
   const refs = [...pr.refeicoes].sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99'));
   const item = (it) => { const a = A.alimento(it.ref); const g = Math.round(it.qtd * it.medida.g);
@@ -107,13 +107,20 @@ function plano(p, pr) {
     return `<section class="card meal"><div class="hd"><span class="px">${esc(r.hora || '')}</span><b>${esc(r.nome)}</b>${ops.length > 1 ? '<small>escolha 1 opção</small>' : ''}</div>
       ${ops.length ? `<div class="opts" style="--n:${Math.min(ops.length, 3)}">${ops.map((o, k) => `<div class="opt">${ops.length > 1 ? `<div class="ol">OPÇÃO ${k + 1}</div>` : ''}${o.itens.map(item).join('')}</div>`).join('')}</div>` : ''}
       ${r.obs?.trim() ? `<div class="obs">${esc(r.obs.trim())}</div>` : ''}</section>`; }).join('');
-  return `<div class="pg">${mini('PLANO ALIMENTAR', p, ` · a partir de ${br(pr.data, true)}`)}
-    <div class="corpo"><div class="meals">${meals}</div>
+  return `<div class="pg">${mini('PLANO ALIMENTAR', p, ` · a partir de ${br(v.data, true)}`)}
+    <div class="corpo">${varios ? `<h2 class="plnome"><i></i>${esc(pr.nome.toUpperCase())}</h2>` : ''}<div class="meals">${meals}</div>
     ${pr.obsGeral?.trim() ? `<div class="card" style="padding:3.5mm 4mm"><h2 style="margin-bottom:2mm"><i></i>ORIENTAÇÕES GERAIS</h2><div style="font-size:9.5pt;white-space:pre-wrap">${esc(pr.obsGeral.trim())}</div></div>` : ''}</div></div>`;
 }
 
-function checklist(p, pr) {
-  const refs = pr ? [...pr.refeicoes].sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99')).filter((r) => r.opcoes.some((o) => o.itens.length)) : [];
+function checklist(p, pls) {
+  // Uma linha por refeição; se há vários planejamentos, junta as refeições de mesmo nome.
+  const vistos = new Map();
+  for (const pr of pls) for (const r of pr.refeicoes) if (r.opcoes.some((o) => o.itens.length)) {
+    const k = r.nome.trim().toLowerCase(); const x = vistos.get(k);
+    if (!x) vistos.set(k, { nome: r.nome, hora: r.hora });
+    else if (r.hora && (!x.hora || r.hora < x.hora)) x.hora = r.hora;
+  }
+  const refs = [...vistos.values()].sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99'));
   const caixas = '<td><span class="box"></span></td>'.repeat(7);
   const c = S.db.config;
   return `<div class="pg">${mini('CHECKLIST DA SEMANA', p, ' · semana de ____/____')}
@@ -127,11 +134,11 @@ function checklist(p, pr) {
 }
 
 export function documento(id) {
-  const p = M.paciente(id); const c = consultaBase(id); const pr = prescricao(id);
+  const p = M.paciente(id); const c = consultaBase(id); const v = prescricao(id); const pls = M.planosDe(v).filter((x) => x.refeicoes.length);
   const capa = [missoes(c), destaques(c), evolucao(p)].filter(Boolean).join('');
   return `<article class="doc">
     <div class="pg">${cabecalho(p, c)}<div class="corpo">${capa || '<p class="vazio">Sem missões, destaques ou pesagens marcadas para o PDF ainda.</p>'}</div></div>
-    ${plano(p, pr)}${checklist(p, pr)}</article>`;
+    ${pls.map((x) => plano(p, v, x, pls.length > 1)).join('')}${checklist(p, pls)}</article>`;
 }
 
 export function render(id) {

@@ -53,5 +53,12 @@ export function exemplo() {
     { id: 'r2', hora: '12:30', nome: 'Almoço', obs: 'Salada à vontade.', opAtiva: 0, opcoes: [{ itens: [it('taco:3', 'colher de servir', 45, 3), it('taco:567', 'concha média', 86, 1), it('taco:410', 'filé médio', 100, 1.5), it('taco:260', 'colher de sopa', 8, 1)] }] },
     { id: 'r3', hora: '16:00', nome: 'Lanche da tarde', obs: '', opAtiva: 0, opcoes: [{ itens: [] }] }
   ] });
+  // Segundo planejamento da Ana: dia de musculação, com pré-treino.
+  const rx = d.prescricoes.at(-1);
+  rx.planos = [{ id: 'pl1', nome: 'Dia sem treino', metaKcal: rx.metaKcal, obsGeral: rx.obsGeral, refeicoes: rx.refeicoes }, { id: 'pl2', nome: 'Dia de musculação', metaKcal: 1800, obsGeral: rx.obsGeral, refeicoes: [
+    ...JSON.parse(JSON.stringify(rx.refeicoes.slice(0, 2))).map((r) => ({ ...r, id: r.id + 'b' })),
+    { id: 'r4', hora: '17:30', nome: 'Pré-treino', obs: '30 a 60 min antes do treino.', opAtiva: 0, opcoes: [{ itens: [it('taco:53', 'unidade', 50, 1), it('taco:182', 'unidade', 40, 1)] }] }
+  ] }];
+  delete rx.refeicoes; delete rx.metaKcal; delete rx.obsGeral;
   return d;
 }
