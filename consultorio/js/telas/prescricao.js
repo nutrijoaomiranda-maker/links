@@ -105,6 +105,14 @@ function energia(tot, meta) {
     <div style="font-size:13px;margin-top:4px" class="${Math.abs(resto) <= meta * 0.05 ? 'ok' : resto < 0 ? 'bad' : ''}">${resto >= 0 ? `faltam ${f0(resto)} kcal` : `passou ${f0(-resto)} kcal`}</div>`;
 }
 
+function blocoTmb(p) {
+  const t = M.tmb(p); const [pri, ...outras] = t.formulas;
+  if (!pri) return `<div class="q" style="border-top:1px dotted #808080;margin-top:6px;padding-top:5px;font-size:13px">TMB: falta ${t.falta.join(', ')} (cadastro ou pesagem).</div>`;
+  return `<div style="border-top:1px dotted #808080;margin-top:6px;padding-top:5px;font-size:14px">
+    <div class="flex" style="justify-content:space-between"><span><b>TMB ${f0(pri[1])} kcal</b></span><span class="q" style="font-size:12px">${esc(pri[0])}</span></div>
+    ${outras.map(([n, v]) => `<div class="flex q" style="justify-content:space-between;font-size:12px"><span>${f0(v)} kcal</span><span>${esc(n)}</span></div>`).join('')}
+    <div class="q" style="font-size:12px">Pela última pesagem${t.falta.length ? ` · falta ${t.falta.join(', ')}` : ''}.</div></div>`;
+}
 function painel(p, pr) {
   const tot = totalDia(pr);
   const peso = M.ultimaPesagem(p.id)?.peso;
@@ -116,6 +124,7 @@ function painel(p, pr) {
       <div class="flex" style="justify-content:space-between"><span class="h">Energia</span><label class="q flex" style="gap:4px">meta <input class="field" data-in="meta" value="${meta || ''}" inputmode="numeric" style="width:80px;min-height:28px;font-size:14px;padding:2px 6px" aria-label="Meta de kcal"> kcal</label></div>
       <div style="font-size:30px;font-weight:700;line-height:1.2">${f0(tot.kcal)} kcal</div>
       <div id="energia">${energia(tot, meta)}</div>
+      ${blocoTmb(p)}
     </div>
     <div class="field" style="padding:10px 12px;display:flex;flex-direction:column;gap:8px">
       ${mac.map(([n, k, c]) => { const pct = (kc[k] / kt) * 100; return `<div><div class="flex" style="justify-content:space-between"><span class="h">${n}</span><span class="num"><b>${f0(tot[k])} g</b> · ${f0(pct)}%</span></div>

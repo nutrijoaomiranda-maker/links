@@ -26,6 +26,7 @@ export function vazio() {
       categorias: ['Positivo', 'Negativo', 'Geral', 'Dever de casa'],
       favoritos: [],
       nutriNome: 'João Miranda', nutriCrn: '22103660', nutriSite: 'sharksquad.com.br',
+      roteiro: 'Objetivo e motivação|Histórico de peso e dietas anteriores|Doenças e diagnósticos|Medicamentos e suplementos|Exames recentes|Histórico familiar|Rotina: trabalho, horários, deslocamento|Quem cozinha e onde come|Sono|Atividade física|Intestino|Água|Álcool e tabaco|Fome, apetite e saciedade|Comportamento alimentar: beliscar, compulsão, emocional|Preferências e aversões|Alergias e intolerâncias|Ciclo menstrual|Recordatório de um dia comum'.split('|'),
       vegA: 'Abobrinha, acelga, agrião, aipo, alface, almeirão, aspargo, berinjela, brócolis, catalonha, chicória, cogumelos, couve, couve-flor, espinafre, jiló, maxixe, mostarda, palmito, pepino, pimentão, rabanete, repolho, rúcula, tomate',
       vegB: 'Abóbora, alcachofra, beterraba, cebola, cenoura, chuchu, couve-de-bruxelas, ervilha fresca, nabo, quiabo, vagem'
     },

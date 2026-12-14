@@ -4,8 +4,10 @@ import { esc, hoje, uid, br, fmt, idade, difDias } from '../util.js';
 import { janela, toast } from '../ui.js';
 import { render as atualizar } from '../app.js';
 import * as M from '../modelo.js';
+import { graficos } from '../graficos.js';
 
 let organizar = false;
+let graf = false; // gráficos abertos na consulta
 let editando = null; // id de uma consulta passada aberta para edição
 const SENTE = ['Roupas mais largas', 'Medidas', 'Disposição', 'Músculo mais firme', 'Pele'];
 const DEVER = 'Dever de casa';
@@ -33,7 +35,7 @@ function escolher() {
 function cola(p, ant, c) {
   const feeds = M.feedbacksDe(p.id).filter((f) => (ant ? f.data >= ant.data : true)).flatMap((f) => f.pontos.map((t) => ({ d: f.data, t })));
   const fb = feeds.length ? `<div><h2 style="margin-bottom:6px">Dos feedbacks semanais</h2><ul class="cola">${feeds.map((x) => `<li><span class="q" style="min-width:42px">${br(x.d)}</span>${esc(x.t)}</li>`).join('')}</ul></div>` : '';
-  if (!ant) return `<div><h2>Primeira consulta</h2><p style="margin:6px 0 0">Ainda não tem consulta passada. ${p.objetivo ? `Objetivo: <b>${esc(p.objetivo)}</b>.` : ''} ${(p.tags || []).length ? `Etiquetas: ${p.tags.map(esc).join(', ')}.` : ''}</p></div>${fb}`;
+  if (!ant) return `<div><h2>Primeira consulta</h2><p style="margin:6px 0 0">${p.objetivo ? `Objetivo: <b>${esc(p.objetivo)}</b>.` : ''} ${(p.tags || []).length ? `Etiquetas: ${p.tags.map(esc).join(', ')}.` : ''}</p></div>${roteiro(p, c)}${fb}`;
   const g = Object.entries(ant.ganchos || {}).filter(([t, x]) => !x.oculto && M.ganchos(ant.notas).includes(t));
   const dever = g.filter(([, x]) => x.cat === DEVER).map(([t]) => t);
   const estrela = g.filter(([, x]) => x.star && x.cat !== DEVER).map(([t]) => t);
@@ -48,6 +50,14 @@ function cola(p, ant, c) {
       <ul class="cola">${estrela.map((t) => `<li><span class="warn">★</span>${esc(t)}</li>`).join('') || '<li class="q">Nada com ★ na consulta passada.</li>'}</ul></div>
     ${organizadas(ant)}
     ${fb}`;
+}
+
+// Roteiro da primeira consulta: clicar num tema escreve o título no bloco de notas. Fica verde quando já tem.
+function roteiro(p, c) {
+  const temas = (S.db.config.roteiro || []).filter((t) => p.genero === 'F' || !/menstrua/i.test(t));
+  const notas = (c?.notas || '').toLowerCase();
+  return `<div><h2 style="margin-bottom:4px">Roteiro de anamnese</h2><div class="q" style="font-size:13px;margin-bottom:6px">Clique num tema para ele entrar no bloco de notas. Os que você já anotou ficam marcados.</div>
+    <div class="flex" style="gap:4px">${temas.map((t) => { const ja = notas.includes(t.toLowerCase() + ':'); return `<button class="btn sm ${ja ? 'on ok' : ''}" data-a="tema" data-t="${esc(t)}">${ja ? '✓ ' : ''}${esc(t)}</button>`; }).join('')}</div></div>`;
 }
 
 // Todas as anotações da consulta passada, já organizadas por categoria (sem as que ela tirou).
@@ -140,6 +150,7 @@ export function render(id) {
     ${janela('Cola da consulta passada', `<div class="note pad" style="margin-top:3px;padding:14px 16px 16px;gap:14px;flex:1">${cola(p, ant, c)}</div>`, { dir: ant ? br(ant.data) : '', cls: 'grow' })}
     ${janela('Os 3 indicadores', indicadores(p, ant, c), { dir: '3 últimas pesagens', cls: 'side' }).replace('class="win side"', 'class="win side" style="flex:1 1 460px"')}
   </div>
+  ${M.pesagensDe(p.id).length > 1 ? `<details class="win" ${graf ? 'open' : ''} data-a="graf"><summary class="bar" style="cursor:pointer">Gráficos de evolução</summary>${graficos(p.id)}</details>` : ''}
   ${ed ? `<div class="field flex" style="padding:8px 14px;background:#ffffe1;justify-content:space-between"><b>Editando a consulta de ${br(ed.data, true)}</b>
     <span class="flex"><span style="font-size:14px">Data:</span><input type="date" id="dataEd" aria-label="Data da consulta" style="width:auto" class="field" data-ch="dataEd" value="${ed.data}"><button class="btn strong" data-a="fimEdicao">Terminar edição ✓</button></span></div>` : ''}
   ${janela(ed ? `Bloco de notas — consulta de ${br(ed.data)}` : 'Bloco de notas — consulta de hoje', `
@@ -161,6 +172,13 @@ export function acoes(id) {
       const b = document.querySelector('[data-a="concluir"]'); if (b) b.disabled = !c.notas.trim();
     },
     organizar: () => { organizar = !organizar; re(); },
+    tema: (el) => {
+      const c = alvo(id, true); const t = el.dataset.t + ': ';
+      if (!c.notas.toLowerCase().includes(t.toLowerCase())) c.notas = (c.notas.trim() ? c.notas.replace(/\s+$/, '') + '\n' : '') + t;
+      salvar(); re();
+      const n = document.getElementById('notas'); if (n) { n.focus(); const i = n.value.toLowerCase().indexOf(t.toLowerCase()) + t.length; n.setSelectionRange(i, i); }
+    },
+    graf: (el, e) => { if (e.target.closest('summary')) { e.preventDefault(); graf = !graf; re(); } },
     editar: (el) => { editando = el.dataset.c; organizar = true; re(); window.scrollTo(0, document.getElementById('notas')?.getBoundingClientRect().top + window.scrollY - 120); toast('Editando a consulta passada. Tudo salva sozinho.'); },
     fimEdicao: () => { editando = null; organizar = false; re(); window.scrollTo(0, 0); toast('Consulta passada atualizada.'); },
     dataEd: (el) => { const c = alvo(id, false); if (c && el.value) { c.data = el.value; salvar(); re(); } },

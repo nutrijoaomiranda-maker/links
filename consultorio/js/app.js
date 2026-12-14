@@ -11,8 +11,9 @@ import * as prescricao from './telas/prescricao.js';
 import * as planos from './telas/planos.js';
 import * as config from './telas/config.js';
 import * as pdf from './telas/pdf.js';
+import * as agenda from './telas/agenda.js';
 
-const telas = { pacientes, cadastro, consulta, pesagens, prescricao, planos, config, pdf };
+const telas = { pacientes, agenda, cadastro, consulta, pesagens, prescricao, planos, config, pdf };
 const view = document.getElementById('view');
 const nav = document.getElementById('nav');
 let atual = null, ultimaTela = '';
@@ -26,6 +27,7 @@ function menu(nome, id) {
   const b = (href, t, on) => `<a class="btn ${on ? 'on' : ''}" href="${href}">${t}</a>`;
   const itens = [
     b('#/pacientes', 'Pacientes', nome === 'pacientes' || nome === 'cadastro'),
+    b('#/agenda', 'Agenda', nome === 'agenda'),
     b(comPaciente('consulta'), 'Consulta', nome === 'consulta' || nome === 'pesagens'),
     b(comPaciente('prescricao'), 'Prescrição', nome === 'prescricao'),
     b('#/planos', 'Planos e pagamentos', nome === 'planos')

@@ -4,6 +4,7 @@ import { esc, hoje, uid, br, num, fmt } from '../util.js';
 import { janela, campo, toast } from '../ui.js';
 import { render as atualizar } from '../app.js';
 import * as M from '../modelo.js';
+import { graficos } from '../graficos.js';
 
 let f = null, chave = null, abertos = { bio: true, circ: false, dobras: false };
 
@@ -63,6 +64,7 @@ export function render(id) {
       ${campo('Observação', `<textarea class="field" rows="2" data-in="v" data-k="obs">${esc(f.obs)}</textarea>`)}
       <div class="flex" style="justify-content:flex-end"><button class="btn" data-a="limpar">${f.id ? 'Cancelar edição' : 'Limpar'}</button><button class="btn strong" data-a="salvar">Salvar pesagem</button></div>
     </div>`, { cls: 'grow', dir: 'preencha só o que o paciente mandou' })}
+    ${janela('Evolução', graficos(id), { dir: 'todas as pesagens' })}
     ${janela('Histórico de pesagens', `<div class="field scroll" style="margin-top:3px">${hist.length ? `<table class="t"><thead><tr><th>Data</th><th>Peso</th><th>Gordura</th><th>Músculo</th><th>Origem</th><th>no PDF</th><th></th></tr></thead><tbody>
       ${hist.map((x) => `<tr ${x.id === f.id ? 'style="background:var(--sel)"' : ''}><td>${br(x.data, true)}</td><td class="num">${fmt(x.peso)} kg</td><td class="num">${x.bio?.gord != null ? fmt(x.bio.gord) + '%' : '—'}</td><td class="num">${x.bio?.mMusc != null ? fmt(x.bio.mMusc) + ' kg' : x.bio?.musc != null ? fmt(x.bio.musc) + '%' : '—'}</td>
         <td class="q">${x.origem === 'consulta' ? 'consulta' : 'enviou'}</td><td><input type="checkbox" data-ch="pdf" data-id="${x.id}" ${x.pdf !== false ? 'checked' : ''} aria-label="Mostrar no PDF"></td>

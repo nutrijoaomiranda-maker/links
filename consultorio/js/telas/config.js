@@ -33,6 +33,10 @@ export function render() {
         ${S.db.meusAlimentos.length ? `<div class="list">${[...S.db.meusAlimentos].sort((x, y) => x.nome.localeCompare(y.nome)).map((a) => `<div class="flex" style="justify-content:space-between;border-bottom:1px dotted #808080;padding:3px 0"><span><b>${esc(a.nome)}</b> <span class="q">${Math.round(a.kcal)} kcal em 100 ${a.liquido ? 'ml' : 'g'}${a.medidas?.[0] ? ` · 1 ${esc(a.medidas[0][0])} = ${a.medidas[0][1]} ${a.liquido ? 'ml' : 'g'}` : ''}</span></span><button class="btn sm" data-a="editarAlim" data-ref="${a.ref}">Editar</button></div>`).join('')}</div>` : '<span class="q">Nenhum alimento cadastrado ainda.</span>'}
         <div><button class="btn strong" data-a="novoAlim">+ Novo alimento</button></div>
       </div>`, { dir: 'os que você cadastrou' })}
+      ${janela('Roteiro da primeira consulta', `<div class="pad">
+        <textarea class="field" rows="7" data-in="roteiro" aria-label="Temas do roteiro, um por linha">${esc((c.roteiro || []).join('\n'))}</textarea>
+        <span class="q">Um tema por linha. Aparece na Consulta enquanto o paciente ainda não tem consulta concluída. “Ciclo menstrual” só aparece para pacientes do gênero feminino.</span>
+      </div>`)}
       ${janela('Vegetais à vontade (lista do PDF)', `<div class="pad">
         ${campo('Grupo A', `<textarea class="field" rows="2" data-in="msg" data-k="vegA">${esc(c.vegA || '')}</textarea>`)}
         ${campo('Grupo B', `<textarea class="field" rows="2" data-in="msg" data-k="vegB">${esc(c.vegB || '')}</textarea>`)}
@@ -58,6 +62,7 @@ export function acoes() {
   return {
     editarAlim: (el) => { const a = S.db.meusAlimentos.find((x) => x.ref === el.dataset.ref); if (a) dlgAlimento(null, a); },
     novoAlim: () => dlgAlimento(() => atualizar()),
+    roteiro: (el) => { S.db.config.roteiro = el.value.split('\n').map((x) => x.trim()).filter(Boolean); salvar(); },
     msg: (el) => { S.db.config[el.dataset.k] = el.value; salvar(); },
     dias: (el) => { S.db.config.resgateDias = Math.max(1, parseInt(el.value, 10) || 30); salvar(); },
     exportar: () => exportar(),

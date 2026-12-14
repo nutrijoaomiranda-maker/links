@@ -1,6 +1,6 @@
 // Regras do consultório: pacientes, agenda, consultas, pesagens, pagamentos.
 import { S } from './store.js';
-import { uid, hoje, addDias, difDias, br, semana, diaSemana, segundaDaSemana, brl } from './util.js';
+import { uid, idade, hoje, addDias, difDias, br, semana, diaSemana, segundaDaSemana, brl } from './util.js';
 
 export const db = () => S.db;
 export const paciente = (id) => S.db.pacientes.find((p) => p.id === id);
@@ -95,4 +95,20 @@ export function planosDe(rx) {
     delete rx.refeicoes; delete rx.metaKcal; delete rx.obsGeral;
   }
   return rx.planos;
+}
+
+// TMB (taxa metabólica basal). Usa a última pesagem (peso, altura, massa livre de gordura), o gênero e a idade.
+export function tmb(p) {
+  const u = ultimaPesagem(p.id); const w = u?.peso, h = u?.altura || p.altura, a = idade(p.nasc);
+  const falta = [!(w > 0) && 'peso', !(h > 0) && 'altura', a == null && 'data de nascimento', !['F', 'M'].includes(p.genero) && 'gênero F ou M'].filter(Boolean);
+  const out = { falta, formulas: [] };
+  if (!(w > 0)) return out;
+  if (h > 0 && a != null && ['F', 'M'].includes(p.genero)) {
+    const m = p.genero === 'M';
+    out.formulas.push(['Mifflin-St Jeor', 10 * w + 6.25 * h - 5 * a + (m ? 5 : -161)]);
+    out.formulas.push(['Harris-Benedict (revisada)', m ? 88.362 + 13.397 * w + 4.799 * h - 5.677 * a : 447.593 + 9.247 * w + 3.098 * h - 4.33 * a]);
+  }
+  const mlg = u?.bio?.mLivre;
+  if (mlg > 0) out.formulas.push(['Katch-McArdle (massa livre de gordura)', 370 + 21.6 * mlg]);
+  return out;
 }

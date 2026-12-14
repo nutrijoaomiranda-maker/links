@@ -61,7 +61,7 @@ function total() {
 function acompanhamentoAtual() {
   const a = f.agendaEd || [];
   return `<div class="field pad" style="gap:2px"><div class="h">Pacote atual: ${esc(f.pacote?.nome || '—')}</div>
-    ${a.map((x, i) => `<div class="flex" style="border-bottom:1px dotted #808080;padding:3px 0"><span style="flex:1">${i + 1}º encontro</span>
+    ${a.map((x, i) => `<div class="flex" style="border-bottom:1px dotted #808080;padding:4px 0;flex-wrap:nowrap;gap:8px"><b style="flex:0 0 28px;text-align:center;background:${x.feita ? 'var(--navy)' : '#fff'};color:${x.feita ? '#fff' : 'var(--navy)'};border:2px solid var(--navy);border-radius:50%;width:28px;height:28px;line-height:24px;font-size:13px" title="${i + 1}º encontro">${i + 1}º</b><span style="flex:1"></span>
       <input type="date" class="field" value="${x.data}" data-ch="edData" data-i="${i}" style="width:auto;min-height:30px;font-size:14px" aria-label="Data do ${i + 1}º encontro">
       <input type="time" class="field" value="${esc(x.hora || '')}" data-in="edHora" data-i="${i}" style="width:auto;min-height:30px;font-size:14px" aria-label="Hora">
       <label class="flex" style="gap:3px"><input type="checkbox" data-ch="edFeita" data-i="${i}" ${x.feita ? 'checked' : ''}> feita</label></div>`).join('') || '<div class="q">Sem pacote.</div>'}
