@@ -17,11 +17,12 @@ function deRegistro(x) {
   return { id: x.id, data: x.data, origem: x.origem, peso: txt(x.peso), altura: txt(x.altura), bio: conv(x.bio), circ: conv(x.circ), dobras: conv(x.dobras), obs: x.obs || '' };
 }
 
-// Massa de gordura e massa livre saem sozinhas a partir do peso e do % de gordura, se você não preencher.
+// Massa de gordura, massa livre e massa muscular saem sozinhas a partir do peso e dos %, se você não preencher.
 function calculados() {
   const peso = num(f.peso), g = num(f.bio.gord);
   const mg = Number.isFinite(peso) && Number.isFinite(g) ? (peso * g) / 100 : NaN;
-  return { mGord: mg, mLivre: Number.isFinite(mg) ? peso - mg : NaN };
+  const m = num(f.bio.musc);
+  return { mGord: mg, mLivre: Number.isFinite(mg) ? peso - mg : NaN, mMusc: Number.isFinite(peso) && Number.isFinite(m) ? (peso * m) / 100 : NaN };
 }
 
 function grupo(nome, titulo, campos, un, dica) {
@@ -69,7 +70,7 @@ export function render(id) {
 function calc() {
   const el = document.getElementById('imc'); if (el) el.textContent = fmt(M.imc(num(f.peso), num(f.altura)));
   const c = calculados();
-  for (const k of ['mGord', 'mLivre']) { const i = document.querySelector(`[data-grupo=bio][data-k=${k}]`); if (i) i.placeholder = Number.isFinite(c[k]) ? fmt(c[k]) + ' (calculado)' : ''; }
+  for (const k of ['mGord', 'mLivre', 'mMusc']) { const i = document.querySelector(`[data-grupo=bio][data-k=${k}]`); if (i) i.placeholder = Number.isFinite(c[k]) ? fmt(c[k]) + ' (calculado)' : ''; }
 }
 
 export function acoes(id) {
@@ -95,6 +96,7 @@ export function acoes(id) {
       const bio = nums(f.bio); const c = calculados();
       if (bio.mGord == null && Number.isFinite(c.mGord)) bio.mGord = Math.round(c.mGord * 10) / 10;
       if (bio.mLivre == null && Number.isFinite(c.mLivre)) bio.mLivre = Math.round(c.mLivre * 10) / 10;
+      if (bio.mMusc == null && Number.isFinite(c.mMusc)) bio.mMusc = Math.round(c.mMusc * 10) / 10;
       const reg = { pacienteId: id, data: f.data || hoje(), origem: f.origem, peso, altura: num(f.altura) || null, bio, circ: nums(f.circ), dobras: nums(f.dobras), obs: f.obs.trim() };
       if (f.id) Object.assign(S.db.pesagens.find((x) => x.id === f.id), reg);
       else S.db.pesagens.push({ id: uid(), pdf: true, ...reg });
