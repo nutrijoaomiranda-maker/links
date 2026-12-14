@@ -3,6 +3,7 @@ import { S, salvar, salvarAgora, exportar, importar, escolherPasta, sairDoTeste,
 import { esc } from '../util.js';
 import { janela, campo, toast } from '../ui.js';
 import { render as atualizar } from '../app.js';
+import { dlgAlimento } from './prescricao.js';
 
 export function render() {
   const c = S.db.config;
@@ -28,6 +29,10 @@ export function render() {
         ${campo('CRN', `<input class="field" data-in="msg" data-k="nutriCrn" value="${esc(c.nutriCrn || '')}">`)}
         ${campo('Site ou @', `<input class="field" data-in="msg" data-k="nutriSite" value="${esc(c.nutriSite || '')}">`)}
       </div><span class="q">Aparece no fim do PDF do paciente. Deixe o nome em branco para não mostrar.</span></div>`)}
+      ${janela('Meus alimentos', `<div class="pad">
+        ${S.db.meusAlimentos.length ? `<div class="list">${[...S.db.meusAlimentos].sort((x, y) => x.nome.localeCompare(y.nome)).map((a) => `<div class="flex" style="justify-content:space-between;border-bottom:1px dotted #808080;padding:3px 0"><span><b>${esc(a.nome)}</b> <span class="q">${Math.round(a.kcal)} kcal em 100 ${a.liquido ? 'ml' : 'g'}${a.medidas?.[0] ? ` · 1 ${esc(a.medidas[0][0])} = ${a.medidas[0][1]} ${a.liquido ? 'ml' : 'g'}` : ''}</span></span><button class="btn sm" data-a="editarAlim" data-ref="${a.ref}">Editar</button></div>`).join('')}</div>` : '<span class="q">Nenhum alimento cadastrado ainda.</span>'}
+        <div><button class="btn strong" data-a="novoAlim">+ Novo alimento</button></div>
+      </div>`, { dir: 'os que você cadastrou' })}
       ${janela('Mensagens prontas do WhatsApp', `<div class="pad">
         ${ta('msgFeedback', 'Pedido de feedback (segunda-feira)', '{nome} vira o primeiro nome ou apelido do paciente.')}
         ${ta('msgResgate', 'Resgate de paciente sumido', '')}
@@ -46,6 +51,8 @@ export function render() {
 
 export function acoes() {
   return {
+    editarAlim: (el) => { const a = S.db.meusAlimentos.find((x) => x.ref === el.dataset.ref); if (a) dlgAlimento(null, a); },
+    novoAlim: () => dlgAlimento(() => atualizar()),
     msg: (el) => { S.db.config[el.dataset.k] = el.value; salvar(); },
     dias: (el) => { S.db.config.resgateDias = Math.max(1, parseInt(el.value, 10) || 30); salvar(); },
     exportar: () => exportar(),

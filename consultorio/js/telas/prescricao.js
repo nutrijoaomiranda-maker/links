@@ -40,7 +40,7 @@ function item(r, it, ix) {
   const subsAberto = abertasSubs.has(it.id);
   return `<div style="border-bottom:1px dotted #808080;padding:6px 0">
     <div class="flex" style="gap:6px 10px">
-      <span style="flex:1 1 170px;font-weight:700">${esc(a?.nome || '(alimento apagado)')}</span>
+      <span style="flex:1 1 170px;font-weight:700">${esc(a?.nome || '(alimento apagado)')}${it.ref.startsWith('meu:') && a ? ` <button class="btn sm" data-a="editarAlim" data-ref="${it.ref}" title="Editar este alimento de Meus alimentos" style="font-weight:400">Editar</button>` : ''}</span>
       <span class="flex" style="gap:6px 10px;flex:0 1 auto;justify-content:flex-end"><span class="flex" style="gap:4px;flex-wrap:nowrap"><button class="btn sm" data-a="qtd" data-r="${r.id}" data-i="${ix}" data-d="-1" aria-label="Diminuir">−</button>
         <select class="field" data-ch="medida" data-r="${r.id}" data-i="${ix}" style="width:auto;min-height:30px;font-size:14px;padding:2px 4px" aria-label="Medida caseira">
           ${ms.map((m) => `<option value="${esc(m.nome)}" ${m.nome === it.medida.nome ? 'selected' : ''}>${m.nome === it.medida.nome ? esc(A.qtdTexto(it.qtd, m)) : esc(m.nome) + (m.g > 1 ? ` (${fmt(m.g, 0)} g)` : '')}</option>`).join('')}
@@ -90,7 +90,7 @@ function resultados(rid, q) {
   const l = A.buscar(q); const fav = new Set(S.db.config.favoritos);
   if (!q.trim()) return '';
   return l.map((a) => `<div class="flex" style="gap:6px"><button class="btn sm" data-a="addAlim" data-r="${rid}" data-ref="${a.ref}" style="flex:1;justify-content:flex-start;white-space:normal;text-align:left">${esc(a.nome)} <span class="q">${a.fonte} · ${f0(a.kcal)} kcal/100 g</span></button>
-    <button class="btn sm ${fav.has(a.ref) ? 'warn' : ''}" data-a="fav" data-ref="${a.ref}" data-r="${rid}" title="Favorito" aria-label="Favorito">${fav.has(a.ref) ? '★' : '☆'}</button></div>`).join('') || '<div class="q">Nada encontrado. Use “+ Novo alimento”.</div>';
+    ${a.ref.startsWith('meu:') ? `<button class="btn sm" data-a="editarAlim" data-ref="${a.ref}" title="Editar alimento">Editar</button>` : ''}<button class="btn sm ${fav.has(a.ref) ? 'warn' : ''}" data-a="fav" data-ref="${a.ref}" data-r="${rid}" title="Favorito" aria-label="Favorito">${fav.has(a.ref) ? '★' : '☆'}</button></div>`).join('') || '<div class="q">Nada encontrado. Use “+ Novo alimento”.</div>';
 }
 
 const totalDia = (pr) => pr.refeicoes.reduce((t, r) => { const s = soma(opcao(r).itens); for (const k in s) t[k] += s[k]; return t; }, { kcal: 0, prot: 0, carb: 0, lip: 0, fibra: 0 });
@@ -225,11 +225,24 @@ function dlgSubstituicao(it) {
   });
 }
 
-function dlgAlimento(aoCriar) {
-  const d = { nome: '', porcao: '100', kcal: '', carb: '', prot: '', lip: '', fibra: '', mNome: '', mG: '', liquido: false };
+// Onde um alimento próprio é usado: prescrições (itens e trocas). Devolve os nomes dos pacientes.
+function usosDe(ref) {
+  const nomes = new Set();
+  for (const v of S.db.prescricoes) for (const pl of M.planosDe(v)) for (const r of pl.refeicoes) for (const o of r.opcoes) for (const it of o.itens)
+    if (it.ref === ref || (it.subs || []).some((x) => x.ref === ref)) nomes.add(M.paciente(v.pacienteId)?.nome || '?');
+  return [...nomes];
+}
+const r1 = (v) => (v ? String(Math.round(v * 10) / 10).replace('.', ',') : '');
+// Cadastrar (sem "atual") ou editar (com "atual") um alimento de Meus alimentos.
+export function dlgAlimento(aoCriar, atual) {
+  const rot = atual?.rotulo;
+  const d = atual
+    ? { nome: atual.nome, porcao: rot ? r1(rot.porcao) : '100', liquido: !!atual.liquido, mNome: atual.medidas?.[0]?.[0] || '', mG: r1(atual.medidas?.[0]?.[1]),
+      ...Object.fromEntries(['kcal', 'carb', 'prot', 'lip', 'fibra'].map((k) => [k, rot ? r1(rot[k]) : r1(atual[k])])) }
+    : { nome: '', porcao: '100', kcal: '', carb: '', prot: '', lip: '', fibra: '', mNome: '', mG: '', liquido: false };
   const prev = () => { const p = num(d.porcao), k = num(d.kcal); return p > 0 && k >= 0 ? `${fmt((k / p) * 100, 0)} kcal em 100 ${d.liquido ? 'ml' : 'g'}` : '—'; };
   const c = (k, r, ex = '') => campo(r, `<input class="field" data-in="v" data-k="${k}" value="${esc(d[k])}" ${ex}>`);
-  modal.abrir('Novo alimento · Meus alimentos', () => `<div class="row">
+  modal.abrir(atual ? 'Editar alimento · Meus alimentos' : 'Novo alimento · Meus alimentos', () => `<div class="row">
     <div class="grid" style="flex:999 1 340px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
       ${c('nome', 'Nome *', 'autofocus placeholder="ex.: Whey Growth baunilha"')}
       <div><span class="lbl">Tipo</span><div class="flex" style="gap:3px"><button class="btn sm ${d.liquido ? '' : 'on'}" data-a="tipo" data-v="0">Sólido (g)</button><button class="btn sm ${d.liquido ? 'on' : ''}" data-a="tipo" data-v="1">Líquido (ml)</button></div></div>
@@ -242,7 +255,7 @@ function dlgAlimento(aoCriar) {
       <span>Medida caseira: por exemplo 1 scoop = 30 g.</span>
       <span>Se preferir, mande a foto do rótulo para o Claude cadastrar.</span>
       <span style="border-top:1px dotted #808080;padding-top:6px">Prévia: <b id="prev">${prev()}</b></span></div></div>
-    <div class="flex" style="justify-content:flex-end"><button class="btn" data-a="fechar">Cancelar</button><button class="btn strong" data-a="ok">Cadastrar alimento</button></div>`,
+    <div class="flex" style="justify-content:space-between">${atual ? '<button class="btn" data-a="apagar">Apagar alimento</button>' : '<span></span>'}<span class="flex"><button class="btn" data-a="fechar">Cancelar</button><button class="btn strong" data-a="ok">${atual ? 'Salvar alterações' : 'Cadastrar alimento'}</button></span></div>`,
   {
     v: (el) => { d[el.dataset.k] = el.value; document.getElementById('prev').textContent = prev(); },
     tipo: (el) => { d.liquido = el.dataset.v === '1'; modal.render(); },
@@ -250,8 +263,27 @@ function dlgAlimento(aoCriar) {
       const p = num(d.porcao), k = num(d.kcal);
       if (!d.nome.trim() || !(p > 0) || !(k >= 0)) return toast('Preencha nome, porção e calorias.');
       const por100 = (v) => (Number.isFinite(num(v)) ? Math.round((num(v) / p) * 1000) / 10 : 0);
-      const a = { ref: 'meu:' + uid(), nome: d.nome.trim(), grupo: 'Meus alimentos', liquido: d.liquido, kcal: por100(d.kcal), carb: por100(d.carb), prot: por100(d.prot), lip: por100(d.lip), fibra: por100(d.fibra), medidas: num(d.mG) > 0 && d.mNome.trim() ? [[d.mNome.trim(), num(d.mG)]] : [] };
+      const rotulo = { porcao: p, ...Object.fromEntries(['kcal', 'carb', 'prot', 'lip', 'fibra'].map((k) => [k, Number.isFinite(num(d[k])) ? num(d[k]) : 0])) };
+      const med = num(d.mG) > 0 && d.mNome.trim() ? [d.mNome.trim(), num(d.mG)] : null;
+      const dados = { nome: d.nome.trim(), liquido: d.liquido, kcal: por100(d.kcal), carb: por100(d.carb), prot: por100(d.prot), lip: por100(d.lip), fibra: por100(d.fibra), rotulo };
+      if (atual) {
+        const antiga = atual.medidas?.[0];
+        Object.assign(atual, dados);
+        atual.medidas = med ? [med, ...(atual.medidas || []).slice(1).filter(([n]) => n !== med[0])] : (atual.medidas || []).slice(1);
+        // Itens já prescritos com a medida antiga passam a usar a nova.
+        if (antiga) for (const v of S.db.prescricoes) for (const pl of M.planosDe(v)) for (const r of pl.refeicoes) for (const o of r.opcoes) for (const it of o.itens)
+          for (const x of [it, ...(it.subs || [])]) if (x.ref === atual.ref && x.medida?.nome === antiga[0]) x.medida = med ? { nome: med[0], g: med[1] } : { nome: d.liquido ? 'ml' : 'g', g: 1 };
+        salvar(); modal.fechar(); toast(`${atual.nome} atualizado.`); atualizar(); return;
+      }
+      const a = { ref: 'meu:' + uid(), grupo: 'Meus alimentos', ...dados, medidas: med ? [med] : [] };
       S.db.meusAlimentos.push(a); salvar(); modal.fechar(); toast(`${a.nome} entrou em Meus alimentos.`); aoCriar?.(a);
+    },
+    apagar: () => {
+      const u = usosDe(atual.ref);
+      if (u.length) return toast(`Não dá para apagar: está na prescrição de ${u.join(', ')}. Tire de lá primeiro.`);
+      if (!confirm(`Apagar ${atual.nome} de Meus alimentos?`)) return;
+      S.db.meusAlimentos = S.db.meusAlimentos.filter((x) => x !== atual); S.db.config.favoritos = S.db.config.favoritos.filter((x) => x !== atual.ref);
+      salvar(); modal.fechar(); toast('Alimento apagado.'); atualizar();
     }
   });
 }
@@ -297,6 +329,7 @@ export function acoes(id) {
     busca: (el) => { document.getElementById('res-' + el.dataset.r).innerHTML = resultados(el.dataset.r, el.value); },
     addAlim: (el) => addItem(ref(el), el.dataset.ref),
     fav: (el) => { const f = S.db.config.favoritos; const i = f.indexOf(el.dataset.ref); i < 0 ? f.push(el.dataset.ref) : f.splice(i, 1); salvar(); const q = document.querySelector(`[data-in="busca"][data-r="${el.dataset.r}"]`)?.value || ''; re(); const n = document.querySelector(`[data-in="busca"][data-r="${el.dataset.r}"]`); if (n) { n.value = q; n.focus(); document.getElementById('res-' + el.dataset.r).innerHTML = resultados(el.dataset.r, q); } },
+    editarAlim: (el) => { const a = S.db.meusAlimentos.find((x) => x.ref === el.dataset.ref); if (a) dlgAlimento(null, a); },
     novoAlimento: (el) => { const r = ref(el); dlgAlimento((a) => addItem(r, a.ref)); },
     qtd: (el) => { const x = it(el); x.qtd = Math.max(A.passo(x.medida), Math.round((x.qtd + +el.dataset.d * A.passo(x.medida)) * 100) / 100); salvar(); re(); },
     medida: (el) => {
