@@ -112,3 +112,11 @@ export function tmb(p) {
   if (mlg > 0) out.formulas.push(['Katch-McArdle (massa livre de gordura)', 370 + 21.6 * mlg]);
   return out;
 }
+
+// Pontos importantes de uma consulta, montados à mão. Consultas antigas: vêm das linhas do bloco de notas.
+export const CATS = ['Positivo', 'Negativo', 'Geral', 'Dever de casa'];
+export function pontosDe(c) {
+  if (!c) return [];
+  if (Array.isArray(c.pontos)) return c.pontos.filter((x) => x.t?.trim());
+  return ganchos(c.notas).filter((t) => !c.ganchos?.[t]?.oculto).map((t) => ({ id: t, t, ...(c.ganchos?.[t] || {}) }));
+}

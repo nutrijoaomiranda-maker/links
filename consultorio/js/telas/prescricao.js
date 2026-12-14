@@ -5,6 +5,7 @@ import { janela, campo, modal, toast } from '../ui.js';
 import { render as atualizar } from '../app.js';
 import * as M from '../modelo.js';
 import * as A from '../alimentos.js';
+import { painelEsqueleto, criarRefeicoes, verAba, temEsqueleto } from './esqueleto.js';
 
 let versaoSel = {}; // paciente -> id da prescrição aberta
 let planoSel = {}; // paciente -> id do planejamento aberto
@@ -144,7 +145,8 @@ export function render(id) {
   if (!A.pronto()) { A.carregar().then(() => atualizar(id)).catch((e) => toast('Não consegui carregar a tabela de alimentos: ' + e.message)); return '<p>Carregando a tabela de alimentos…</p>'; }
   const vers = prescricoesDe(id); const v = versao(id); const pr = atual(id);
   if (!pr) return `<div class="flex"><h1>Prescrição — ${esc(p.nome)}</h1></div>
-    ${janela('Nenhuma prescrição ainda', `<div class="pad"><p style="margin:0">Monte o plano junto com ${esc(M.primeiroNome(p))} na consulta.</p><div><button class="btn strong" data-a="comecar">Começar prescrição</button></div></div>`)}`;
+    ${janela('Nenhuma prescrição ainda', `<div class="pad"><p style="margin:0">Monte o plano junto com ${esc(M.primeiroNome(p))} na consulta.</p><div class="flex">${temEsqueleto(p) ? `<button class="btn strong" data-a="comecarEsq">Começar a partir do esqueleto (${p.esqueleto.planos.length} planejamento${p.esqueleto.planos.length > 1 ? 's' : ''})</button><button class="btn" data-a="comecar">Começar em branco</button>` : '<button class="btn strong" data-a="comecar">Começar prescrição</button>'}</div></div>`)}
+    ${temEsqueleto(p) ? painelEsqueleto(p, '').replace('data-a="esqCriar"', 'data-a="esqCriar" disabled') : ''}`;
   ordenar(pr);
   return `
   <div class="flex"><h1>Prescrição — ${esc(p.nome)}</h1><span class="sp"></span>
@@ -162,7 +164,7 @@ export function render(id) {
       <button class="btn strong" data-a="novaRef" style="align-self:flex-start">+ Refeição</button>
       ${janela('Observações gerais', `<textarea class="field" data-in="obsGeral" rows="3" style="margin-top:3px" placeholder="Água, suplementos, orientações gerais…" aria-label="Observações gerais">${esc(pr.obsGeral || '')}</textarea>`)}
     </div>
-    <aside class="side" style="position:sticky;top:12px">${painel(p, pr)}</aside>
+    <aside class="side" style="display:flex;flex-direction:column;gap:10px">${painelEsqueleto(p, pr.nome)}<div style="position:sticky;top:12px">${painel(p, pr)}</div></aside>
   </div>`;
 }
 
@@ -322,9 +324,16 @@ export function acoes(id) {
     setTimeout(() => document.querySelector(`[data-in="busca"][data-r="${r.id}"]`)?.focus(), 0);
   };
   return {
+    comecarEsq: () => {
+      const p = M.paciente(id); const v = criar(id);
+      v.planos = p.esqueleto.planos.map((e) => { const pl = { id: uid(), nome: e.nome.trim() || 'Plano', metaKcal: 0, obsGeral: '', refeicoes: [] }; criarRefeicoes(p, e.id, pl); return pl; });
+      planoSel[id] = v.planos[0].id; salvar(); re(); toast('Prescrição criada com os planejamentos e refeições do esqueleto.');
+    },
     comecar: () => { const p = criar(id).planos[0]; p.refeicoes = SUGESTOES.filter(([, n]) => ['Café da manhã', 'Almoço', 'Lanche da tarde', 'Jantar'].includes(n)).map(([h, n]) => ({ id: uid(), hora: h, nome: n, obs: '', opcoes: [{ itens: [] }], opAtiva: 0 })); salvar(); re(); },
     novaVersao: () => { criar(id, versao(id)); re(); toast('Nova versão criada. A anterior ficou guardada.'); },
     versao: (el) => { versaoSel[id] = el.value; re(); },
+    esqVer: (el) => { verAba(id, pr()?.nome, el.dataset.p); re(); },
+    esqCriar: (el) => { const n = criarRefeicoes(M.paciente(id), el.dataset.p, pr()); salvar(); re(); toast(n ? `${n} refeição(ões) criada(s) no planejamento "${pr().nome}". Agora é só pôr os alimentos e as quantidades.` : 'Essas refeições já existem neste planejamento.'); },
     plano: (el) => { planoSel[id] = el.dataset.p; re(); },
     novoPlano: () => dlgPlano(id, versao(id)),
     renomearPlano: () => dlgPlano(id, versao(id), pr()),

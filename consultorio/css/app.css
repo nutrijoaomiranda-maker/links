@@ -12,7 +12,8 @@ button,input,textarea,select{font:inherit;color:inherit}
 input.field,select.field{padding:5px 8px;font-size:16px;min-height:34px;width:100%}
 textarea.field{padding:10px 12px;font-size:16px;width:100%;resize:vertical}
 .btn{flex-shrink:0;font:14px Tahoma,Verdana,sans-serif;color:#000;background:var(--g);border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:inset -1px -1px #808080;padding:6px 12px;min-height:34px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
-.btn:active,.btn.on{border-color:#404040 #fff #fff #404040;box-shadow:inset 1px 1px #808080;background:#dfdfdf;font-weight:700}
+.btn:active,.btn.on{border-color:#404040 #fff #fff #404040;box-shadow:inset 1px 1px #808080;background:#dfdfdf}
+.btn.on{font-weight:700}
 .btn:disabled{color:#808080;cursor:default}
 .btn.sm{min-height:30px;padding:2px 9px}
 .btn.x{padding:0 6px;min-height:18px;font-size:12px;line-height:16px}
