@@ -19,10 +19,16 @@ function deRegistro(x) {
 
 // Massa de gordura, massa livre e massa muscular saem sozinhas a partir do peso e dos %, se você não preencher.
 function calculados() {
-  const peso = num(f.peso), g = num(f.bio.gord);
-  const mg = Number.isFinite(peso) && Number.isFinite(g) ? (peso * g) / 100 : NaN;
-  const m = num(f.bio.musc);
-  return { mGord: mg, mLivre: Number.isFinite(mg) ? peso - mg : NaN, mMusc: Number.isFinite(peso) && Number.isFinite(m) ? (peso * m) / 100 : NaN };
+  const peso = num(f.peso), ok = (v) => Number.isFinite(v);
+  const g = num(f.bio.gord), mgD = num(f.bio.mGord), m = num(f.bio.musc), mmD = num(f.bio.mMusc);
+  // De % para kg e de kg para %: o que você digitar manda; o outro é calculado.
+  const mg = ok(peso) && ok(g) ? (peso * g) / 100 : NaN;
+  const mgBase = ok(mgD) ? mgD : mg;
+  return {
+    mGord: mg, gord: ok(peso) && peso > 0 && ok(mgD) ? (mgD / peso) * 100 : NaN,
+    mLivre: ok(peso) && ok(mgBase) ? peso - mgBase : NaN,
+    mMusc: ok(peso) && ok(m) ? (peso * m) / 100 : NaN, musc: ok(peso) && peso > 0 && ok(mmD) ? (mmD / peso) * 100 : NaN
+  };
 }
 
 function grupo(nome, titulo, campos, un, dica) {
@@ -70,7 +76,7 @@ export function render(id) {
 function calc() {
   const el = document.getElementById('imc'); if (el) el.textContent = fmt(M.imc(num(f.peso), num(f.altura)));
   const c = calculados();
-  for (const k of ['mGord', 'mLivre', 'mMusc']) { const i = document.querySelector(`[data-grupo=bio][data-k=${k}]`); if (i) i.placeholder = Number.isFinite(c[k]) ? fmt(c[k]) + ' (calculado)' : ''; }
+  for (const k of ['mGord', 'mLivre', 'mMusc', 'gord', 'musc']) { const i = document.querySelector(`[data-grupo=bio][data-k=${k}]`); if (i) i.placeholder = Number.isFinite(c[k]) ? fmt(c[k]) + ' (calculado)' : ''; }
 }
 
 export function acoes(id) {
@@ -97,6 +103,8 @@ export function acoes(id) {
       if (bio.mGord == null && Number.isFinite(c.mGord)) bio.mGord = Math.round(c.mGord * 10) / 10;
       if (bio.mLivre == null && Number.isFinite(c.mLivre)) bio.mLivre = Math.round(c.mLivre * 10) / 10;
       if (bio.mMusc == null && Number.isFinite(c.mMusc)) bio.mMusc = Math.round(c.mMusc * 10) / 10;
+      if (bio.gord == null && Number.isFinite(c.gord)) bio.gord = Math.round(c.gord * 10) / 10;
+      if (bio.musc == null && Number.isFinite(c.musc)) bio.musc = Math.round(c.musc * 10) / 10;
       const reg = { pacienteId: id, data: f.data || hoje(), origem: f.origem, peso, altura: num(f.altura) || null, bio, circ: nums(f.circ), dobras: nums(f.dobras), obs: f.obs.trim() };
       if (f.id) Object.assign(S.db.pesagens.find((x) => x.id === f.id), reg);
       else S.db.pesagens.push({ id: uid(), pdf: true, ...reg });
