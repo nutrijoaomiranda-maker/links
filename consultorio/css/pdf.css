@@ -26,6 +26,10 @@
 .doc h2{display:flex;align-items:center;gap:3mm;font:400 9pt SSPixel,monospace;color:var(--navy);margin:0 0 3mm}
 .doc h2 i{width:3mm;height:3mm;background:var(--blue);box-shadow:3mm 0 0 var(--cyan);margin-right:3mm;flex:0 0 auto}
 .doc h2.plnome{font-size:10.5pt;margin-bottom:4mm}
+.doc .vegs{padding:3.5mm 4mm;margin-bottom:4mm}
+.doc .vegs .vg{display:grid;grid-template-columns:1fr 1fr;gap:4mm;font-size:9pt;line-height:1.45}
+.doc .vegs .vg b{display:block;font-size:8.5pt;color:var(--blue2);margin-bottom:1mm}
+.doc .obs.veg{background:#e6fbff;border-top-color:var(--cyan)}
 .doc h2 small{font:500 8.5pt SSMont;color:var(--mute);margin-left:auto}
 .doc .card{border:2px solid var(--navy);box-shadow:1.4mm 1.4mm 0 var(--navy);background:#fff}
 .doc .lead{font-size:10pt;color:var(--mute);margin:0}

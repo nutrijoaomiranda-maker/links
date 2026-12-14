@@ -23,6 +23,7 @@ export function medidasDe(ref) {
   const vistos = new Set(); const out = [];
   for (const [nome, g] of [...minhas, ...base]) if (!vistos.has(nome)) { vistos.add(nome); out.push({ nome, g }); }
   out.push({ nome: a?.liquido ? 'ml' : 'g', g: 1 });
+  out.push({ nome: 'à vontade', g: 0 });
   return out;
 }
 
@@ -54,6 +55,7 @@ const plural = (nome) => { let parar = false; return nome.split(' ').map((w) => 
   if (/ão$/.test(w)) return w.replace(/ão$/, 'ões'); if (/[rz]$/.test(w)) return w + 'es'; if (/l$/.test(w)) return w.replace(/l$/, 'is'); if (/[aeiouáéíóú]$/.test(w)) return w + 's'; return w;
 }).join(' '); };
 export function qtdTexto(qtd, medida) {
+  if (medida.g === 0) return 'à vontade';
   if (medida.g === 1) return `${Math.round(qtd)} ${medida.nome}`;
   const int = Math.floor(qtd + 1e-9), meio = qtd - int >= 0.25 && qtd - int < 0.75;
   const arred = meio ? int : Math.round(qtd);

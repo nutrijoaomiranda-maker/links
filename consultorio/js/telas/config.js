@@ -33,6 +33,11 @@ export function render() {
         ${S.db.meusAlimentos.length ? `<div class="list">${[...S.db.meusAlimentos].sort((x, y) => x.nome.localeCompare(y.nome)).map((a) => `<div class="flex" style="justify-content:space-between;border-bottom:1px dotted #808080;padding:3px 0"><span><b>${esc(a.nome)}</b> <span class="q">${Math.round(a.kcal)} kcal em 100 ${a.liquido ? 'ml' : 'g'}${a.medidas?.[0] ? ` · 1 ${esc(a.medidas[0][0])} = ${a.medidas[0][1]} ${a.liquido ? 'ml' : 'g'}` : ''}</span></span><button class="btn sm" data-a="editarAlim" data-ref="${a.ref}">Editar</button></div>`).join('')}</div>` : '<span class="q">Nenhum alimento cadastrado ainda.</span>'}
         <div><button class="btn strong" data-a="novoAlim">+ Novo alimento</button></div>
       </div>`, { dir: 'os que você cadastrou' })}
+      ${janela('Vegetais à vontade (lista do PDF)', `<div class="pad">
+        ${campo('Grupo A', `<textarea class="field" rows="2" data-in="msg" data-k="vegA">${esc(c.vegA || '')}</textarea>`)}
+        ${campo('Grupo B', `<textarea class="field" rows="2" data-in="msg" data-k="vegB">${esc(c.vegB || '')}</textarea>`)}
+        <span class="q">Aparece no PDF quando a refeição tem “Vegetais A e B à vontade” ligado, ou quando a observação fala em vegetais A e B.</span>
+      </div>`)}
       ${janela('Mensagens prontas do WhatsApp', `<div class="pad">
         ${ta('msgFeedback', 'Pedido de feedback (segunda-feira)', '{nome} vira o primeiro nome ou apelido do paciente.')}
         ${ta('msgResgate', 'Resgate de paciente sumido', '')}

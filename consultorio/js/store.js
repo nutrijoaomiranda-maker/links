@@ -25,7 +25,9 @@ export function vazio() {
       ],
       categorias: ['Positivo', 'Negativo', 'Geral', 'Dever de casa'],
       favoritos: [],
-      nutriNome: 'João Miranda', nutriCrn: '22103660', nutriSite: 'sharksquad.com.br'
+      nutriNome: 'João Miranda', nutriCrn: '22103660', nutriSite: 'sharksquad.com.br',
+      vegA: 'Abobrinha, acelga, agrião, aipo, alface, almeirão, aspargo, berinjela, brócolis, catalonha, chicória, cogumelos, couve, couve-flor, espinafre, jiló, maxixe, mostarda, palmito, pepino, pimentão, rabanete, repolho, rúcula, tomate',
+      vegB: 'Abóbora, alcachofra, beterraba, cebola, cenoura, chuchu, couve-de-bruxelas, ervilha fresca, nabo, quiabo, vagem'
     },
     pacientes: [], consultas: [], pesagens: [], feedbacks: [], feedbackEnvios: {},
     prescricoes: [], meusAlimentos: [], minhasMedidas: {}, pagamentos: []

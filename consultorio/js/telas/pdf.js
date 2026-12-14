@@ -97,18 +97,28 @@ function evolucao(p) {
     <div class="card chart" style="margin-top:5mm">${graf}${tabela}</div></section>`;
 }
 
+// Vegetais A e B: botão na refeição ou observação que fala deles.
+const temVeg = (r) => r.vegAB || /grupos?\s*a\b|\ba\s+e\s+b\b/i.test(r.obs || '');
+function listaVeg() {
+  const c = S.db.config;
+  return `<div class="card vegs"><h2 style="margin-bottom:2mm"><i></i>VEGETAIS À VONTADE <small>baixíssimas calorias: use sem pesar</small></h2>
+    <div class="vg"><div><b>Grupo A</b><span>${esc(c.vegA || '')}</span></div><div><b>Grupo B</b><span>${esc(c.vegB || '')}</span></div></div></div>`;
+}
 function plano(p, v, pr, varios) {
   if (!pr || !pr.refeicoes.length) return '';
   const refs = [...pr.refeicoes].sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99'));
   const item = (it) => { const a = A.alimento(it.ref); const g = Math.round(it.qtd * it.medida.g);
-    return `<div class="it"><span><b>${esc(A.qtdTexto(it.qtd, it.medida))}</b> ${it.medida.g === 1 ? 'de ' : '· '}${nomeAlimento(a)}</span>${it.medida.g === 1 ? '' : `<span class="g">${g} ${un(a)}</span>`}</div>
-      ${(it.subs || []).map((s) => { const sa = A.alimento(s.ref); return `<div class="sub">ou <b>${esc(A.qtdTexto(s.qtd, s.medida))}</b> · ${nomeAlimento(sa)}${s.medida.g === 1 ? '' : ` (${Math.round(s.qtd * s.medida.g)} ${un(sa)})`}</div>`; }).join('')}`; };
+    return `<div class="it"><span><b>${esc(A.qtdTexto(it.qtd, it.medida))}</b> ${it.medida.g === 1 ? 'de ' : '· '}${nomeAlimento(a)}</span>${it.medida.g <= 1 ? '' : `<span class="g">${g} ${un(a)}</span>`}</div>
+      ${(it.subs || []).map((s) => { const sa = A.alimento(s.ref); return `<div class="sub">ou <b>${esc(A.qtdTexto(s.qtd, s.medida))}</b> · ${nomeAlimento(sa)}${s.medida.g <= 1 ? '' : ` (${Math.round(s.qtd * s.medida.g)} ${un(sa)})`}</div>`; }).join('')}`; };
+  const veg = refs.some(temVeg);
   const meals = refs.map((r) => { const ops = r.opcoes.filter((o) => o.itens.length); if (!ops.length && !r.obs) return '';
     return `<section class="card meal"><div class="hd"><span class="px">${esc(r.hora || '')}</span><b>${esc(r.nome)}</b>${ops.length > 1 ? '<small>escolha 1 opção</small>' : ''}</div>
       ${ops.length ? `<div class="opts" style="--n:${Math.min(ops.length, 3)}">${ops.map((o, k) => `<div class="opt">${ops.length > 1 ? `<div class="ol">OPÇÃO ${k + 1}</div>` : ''}${o.itens.map(item).join('')}</div>`).join('')}</div>` : ''}
+      ${r.vegAB ? '<div class="obs veg">+ Vegetais dos grupos A e B à vontade (lista nesta página)</div>' : ''}
       ${r.obs?.trim() ? `<div class="obs">${esc(r.obs.trim())}</div>` : ''}</section>`; }).join('');
   return `<div class="pg">${mini('PLANO ALIMENTAR', p, ` · a partir de ${br(v.data, true)}`)}
     <div class="corpo">${varios ? `<h2 class="plnome"><i></i>${esc(pr.nome.toUpperCase())}</h2>` : ''}<div class="meals">${meals}</div>
+    ${veg ? listaVeg() : ''}
     ${pr.obsGeral?.trim() ? `<div class="card" style="padding:3.5mm 4mm"><h2 style="margin-bottom:2mm"><i></i>ORIENTAÇÕES GERAIS</h2><div style="font-size:9.5pt;white-space:pre-wrap">${esc(pr.obsGeral.trim())}</div></div>` : ''}</div></div>`;
 }
 

@@ -32,21 +32,23 @@ function criar(id, copiar) {
 const ordenar = (pr) => pr.refeicoes.sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99'));
 const opcao = (r) => r.opcoes[Math.min(r.opAtiva || 0, r.opcoes.length - 1)];
 const gramas = (it) => it.qtd * it.medida.g;
+const qtdCampo = (it) => String(it.medida.g === 1 ? Math.round(it.qtd) : Math.round(it.qtd * 100) / 100).replace('.', ',');
 const soma = (itens) => itens.reduce((t, it) => { const n = A.nutri(it.ref, gramas(it)); for (const k in n) t[k] += n[k]; return t; }, { kcal: 0, prot: 0, carb: 0, lip: 0, fibra: 0 });
 const f0 = (n) => fmt(n, 0);
 
 function item(r, it, ix) {
   const a = A.alimento(it.ref); const n = A.nutri(it.ref, gramas(it)); const ms = A.medidasDe(it.ref);
-  const subsAberto = abertasSubs.has(it.id);
+  const subsAberto = abertasSubs.has(it.id); const livre = it.medida.g === 0;
   return `<div style="border-bottom:1px dotted #808080;padding:6px 0">
     <div class="flex" style="gap:6px 10px">
       <span style="flex:1 1 170px;font-weight:700">${esc(a?.nome || '(alimento apagado)')}${it.ref.startsWith('meu:') && a ? ` <button class="btn sm" data-a="editarAlim" data-ref="${it.ref}" title="Editar este alimento de Meus alimentos" style="font-weight:400">Editar</button>` : ''}</span>
-      <span class="flex" style="gap:6px 10px;flex:0 1 auto;justify-content:flex-end"><span class="flex" style="gap:4px;flex-wrap:nowrap"><button class="btn sm" data-a="qtd" data-r="${r.id}" data-i="${ix}" data-d="-1" aria-label="Diminuir">−</button>
-        <select class="field" data-ch="medida" data-r="${r.id}" data-i="${ix}" style="width:auto;min-height:30px;font-size:14px;padding:2px 4px" aria-label="Medida caseira">
-          ${ms.map((m) => `<option value="${esc(m.nome)}" ${m.nome === it.medida.nome ? 'selected' : ''}>${m.nome === it.medida.nome ? esc(A.qtdTexto(it.qtd, m)) : esc(m.nome) + (m.g > 1 ? ` (${fmt(m.g, 0)} g)` : '')}</option>`).join('')}
+      <span class="flex" style="gap:6px 10px;flex:0 1 auto;justify-content:flex-end"><span class="flex" style="gap:4px;flex-wrap:nowrap">${livre ? '' : `<button class="btn sm" data-a="qtd" data-r="${r.id}" data-i="${ix}" data-d="-1" aria-label="Diminuir">−</button>
+        <input class="field num" data-ch="qtdDig" data-r="${r.id}" data-i="${ix}" value="${qtdCampo(it)}" inputmode="decimal" aria-label="Quantidade" style="width:64px;min-height:30px;font-size:14px;padding:2px 6px;text-align:right" onfocus="this.select()">`}
+        <select class="field" data-ch="medida" data-r="${r.id}" data-i="${ix}" style="width:auto;min-height:30px;font-size:14px;padding:2px 4px" aria-label="Unidade: gramas ou medida caseira">
+          ${ms.map((m) => `<option value="${esc(m.nome)}" ${m.nome === it.medida.nome ? 'selected' : ''}>${esc(m.nome)}${m.g > 1 ? ` (${fmt(m.g, 0)} ${a?.liquido ? 'ml' : 'g'})` : ''}</option>`).join('')}
           <option value="__nova">+ nova medida…</option></select>
-        <button class="btn sm" data-a="qtd" data-r="${r.id}" data-i="${ix}" data-d="1" aria-label="Aumentar">+</button></span>
-      <span class="num q" style="min-width:54px;text-align:right">${f0(gramas(it))} ${a?.liquido ? 'ml' : 'g'}</span>
+        ${livre ? '' : `<button class="btn sm" data-a="qtd" data-r="${r.id}" data-i="${ix}" data-d="1" aria-label="Aumentar">+</button>`}</span>
+      <span class="num q" style="min-width:54px;text-align:right">${livre ? '' : `${f0(gramas(it))} ${a?.liquido ? 'ml' : 'g'}`}</span>
       <span class="num" style="min-width:66px;text-align:right">${f0(n.kcal)} kcal</span>
       <span class="num q" style="min-width:130px">P ${f0(n.prot)} · C ${f0(n.carb)} · G ${f0(n.lip)}</span>
       <button class="btn sm ${subsAberto ? 'on' : ''}" data-a="verSubs" data-id="${it.id}">Trocas${it.subs?.length ? ` (${it.subs.length})` : ''}</button>
@@ -69,6 +71,7 @@ function refeicao(r) {
       <button class="btn sm" data-a="novaOp" data-r="${r.id}">+ Opção</button>
       ${r.opcoes.length > 1 ? `<button class="btn sm" data-a="tirarOp" data-r="${r.id}" title="Apagar a opção aberta">Apagar opção ${(r.opAtiva || 0) + 1}</button>` : ''}
       <span class="sp"></span>
+      <button class="btn sm ${r.vegAB ? 'on' : ''}" data-a="vegAB" data-r="${r.id}" title="Vegetais dos grupos A e B à vontade nesta refeição. O PDF mostra a lista.">${r.vegAB ? '✓ ' : ''}Vegetais A e B à vontade</button>
       <button class="btn sm" data-a="editarRef" data-r="${r.id}">Editar</button>
       <button class="btn sm" data-a="recolher" data-r="${r.id}">${r.fechada ? 'Abrir' : 'Recolher'}</button>
     </div>
@@ -334,10 +337,16 @@ export function acoes(id) {
     qtd: (el) => { const x = it(el); x.qtd = Math.max(A.passo(x.medida), Math.round((x.qtd + +el.dataset.d * A.passo(x.medida)) * 100) / 100); salvar(); re(); },
     medida: (el) => {
       const x = it(el);
-      const trocar = (m) => { const g = gramas(x); x.medida = m; x.qtd = m.g === 1 ? Math.round(g) : Math.max(0.5, Math.round((g / m.g) * 2) / 2); salvar(); re(); };
+      const trocar = (m) => {
+        const g = gramas(x); x.medida = m;
+        x.qtd = m.g === 0 ? 1 : !(g > 0) ? (m.g === 1 ? 100 : 1) : m.g === 1 ? Math.round(g) : Math.max(0.5, Math.round((g / m.g) * 2) / 2);
+        salvar(); re();
+      };
       if (el.value === '__nova') { el.value = x.medida.nome; return dlgMedida(x.ref, trocar); }
       trocar(A.medidasDe(x.ref).find((m) => m.nome === el.value));
     },
+    qtdDig: (el) => { const x = it(el); const v = num(el.value); if (v > 0) { x.qtd = x.medida.g === 1 ? Math.round(v) : Math.round(v * 100) / 100; salvar(); } re(); },
+    vegAB: (el) => { const r = ref(el); r.vegAB = !r.vegAB; salvar(); re(); },
     tirar: (el) => { opcao(ref(el)).itens.splice(+el.dataset.i, 1); salvar(); re(); },
     verSubs: (el) => { abertasSubs.has(el.dataset.id) ? abertasSubs.delete(el.dataset.id) : abertasSubs.add(el.dataset.id); re(); },
     novaSub: (el) => dlgSubstituicao(it(el)),
