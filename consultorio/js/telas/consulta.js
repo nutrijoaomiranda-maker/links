@@ -6,6 +6,7 @@ import { render as atualizar } from '../app.js';
 import * as M from '../modelo.js';
 
 let organizar = false;
+let editando = null; // id de uma consulta passada aberta para edição
 const SENTE = ['Roupas mais largas', 'Medidas', 'Disposição', 'Músculo mais firme', 'Pele'];
 const DEVER = 'Dever de casa';
 const OLHO = '<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6c2-3.5 4.5-5 7-5s5 1.5 7 5c-2 3.5-4.5 5-7 5S3 9.5 1 6z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="6" r="2" fill="currentColor"/></svg>';
@@ -15,6 +16,13 @@ function atual(id, criar) {
   let c = rascunho(id);
   if (!c && criar) { c = { id: uid(), pacienteId: id, data: hoje(), notas: '', ganchos: {}, deverStatus: {}, sente: {}, concluida: false }; S.db.consultas.push(c); }
   return c;
+}
+
+// Consulta onde o bloco de notas e a organização escrevem: a passada em edição ou a de hoje.
+function alvo(id, criar) {
+  const e = editando && S.db.consultas.find((c) => c.id === editando && c.pacienteId === id && c.concluida);
+  if (e) return e;
+  editando = null; return atual(id, criar);
 }
 
 function escolher() {
@@ -116,9 +124,9 @@ function organizador(c) {
 export function render(id) {
   const p = id && M.paciente(id);
   if (!p) return escolher();
-  const ant = M.concluidas(id).at(-1), c = atual(id, false);
+  const ant = M.concluidas(id).at(-1), c = atual(id, false), ed = editando ? alvo(id, false) : null, nb = ed || c;
   const ult = ant ? difDias(ant.data, hoje()) : null;
-  const n = M.ganchos(c?.notas).length;
+  const n = M.ganchos(nb?.notas).length;
   const anteriores = M.concluidas(id).reverse();
   const i = idade(p.nasc);
   return `
@@ -132,25 +140,30 @@ export function render(id) {
     ${janela('Cola da consulta passada', `<div class="note pad" style="margin-top:3px;padding:14px 16px 16px;gap:14px;flex:1">${cola(p, ant, c)}</div>`, { dir: ant ? br(ant.data) : '', cls: 'grow' })}
     ${janela('Os 3 indicadores', indicadores(p, ant, c), { dir: '3 últimas pesagens', cls: 'side' }).replace('class="win side"', 'class="win side" style="flex:1 1 460px"')}
   </div>
-  ${janela('Bloco de notas — consulta de hoje', `
-    <textarea class="field" id="notas" data-in="notas" aria-label="Anotações da consulta" style="margin-top:3px;min-height:240px;padding:12px 14px;font:17px/1.6 Tahoma,Verdana,sans-serif" placeholder="Escreva solto. Separe os ganchos com travessão ( — ) ou Enter.">${esc(c?.notas || '')}</textarea>
+  ${ed ? `<div class="field flex" style="padding:8px 14px;background:#ffffe1;justify-content:space-between"><b>Editando a consulta de ${br(ed.data, true)}</b>
+    <span class="flex"><span style="font-size:14px">Data:</span><input type="date" id="dataEd" aria-label="Data da consulta" style="width:auto" class="field" data-ch="dataEd" value="${ed.data}"><button class="btn strong" data-a="fimEdicao">Terminar edição ✓</button></span></div>` : ''}
+  ${janela(ed ? `Bloco de notas — consulta de ${br(ed.data)}` : 'Bloco de notas — consulta de hoje', `
+    <textarea class="field" id="notas" data-in="notas" aria-label="Anotações da consulta" style="margin-top:3px;min-height:240px;padding:12px 14px;font:17px/1.6 Tahoma,Verdana,sans-serif" placeholder="Escreva solto. Separe os ganchos com travessão ( — ) ou Enter.">${esc(nb?.notas || '')}</textarea>
     <div class="flex" style="justify-content:space-between;padding:8px 4px 4px"><span class="q" id="contagem">Salvo automaticamente · ${n} gancho${n === 1 ? '' : 's'}</span>
     <span class="flex"><button class="btn strong" data-a="organizar">${organizar ? 'Fechar organização' : 'Organizar anotações'}</button></span></div>`, { dir: 'escreva solto, separe os ganchos com travessão ou Enter' })}
-  ${organizar ? organizador(c) : ''}
-  <div class="flex" style="justify-content:flex-end"><a class="btn" href="#/prescricao/${p.id}">Ir para a prescrição ▸</a><button class="btn strong" data-a="concluir" ${c?.notas?.trim() ? '' : 'disabled'} title="Fecha a consulta de hoje: vira a cola da próxima">Concluir consulta ✓</button></div>
-  ${anteriores.length ? `<details class="win"><summary class="bar" style="cursor:pointer">Consultas anteriores (${anteriores.length})</summary><div class="pad list">${anteriores.map((a) => `<div><b>${br(a.data, true)}</b><div style="white-space:pre-wrap">${esc(a.notas)}</div></div>`).join('')}</div></details>` : ''}`;
+  ${organizar ? organizador(nb) : ''}
+  ${ed ? '' : `<div class="flex" style="justify-content:flex-end"><a class="btn" href="#/prescricao/${p.id}">Ir para a prescrição ▸</a><button class="btn strong" data-a="concluir" ${c?.notas?.trim() ? '' : 'disabled'} title="Fecha a consulta de hoje: vira a cola da próxima">Concluir consulta ✓</button></div>`}
+  ${anteriores.length ? `<details class="win"><summary class="bar" style="cursor:pointer">Consultas anteriores (${anteriores.length})</summary><div class="pad list">${anteriores.map((a) => `<div><div class="flex" style="justify-content:space-between"><b>${br(a.data, true)}</b><button class="btn sm" data-a="editar" data-c="${a.id}" ${a.id === editando ? 'disabled' : ''}>${a.id === editando ? 'Em edição' : 'Editar'}</button></div><div style="white-space:pre-wrap">${esc(a.notas)}</div></div>`).join('')}</div></details>` : ''}`;
 }
 
 export function acoes(id) {
   const re = () => atualizar(id);
-  const g = (t) => { const c = atual(id, true); return (c.ganchos[t] ||= {}); };
+  const g = (t) => { const c = alvo(id, true); return ((c.ganchos ||= {})[t] ||= {}); };
   return {
     notas: (el) => {
-      const c = atual(id, true); c.notas = el.value; salvar();
+      const c = alvo(id, true); c.notas = el.value; salvar();
       const n = M.ganchos(c.notas).length; document.getElementById('contagem').textContent = `Salvo automaticamente · ${n} gancho${n === 1 ? '' : 's'}`;
       const b = document.querySelector('[data-a="concluir"]'); if (b) b.disabled = !c.notas.trim();
     },
     organizar: () => { organizar = !organizar; re(); },
+    editar: (el) => { editando = el.dataset.c; organizar = true; re(); window.scrollTo(0, document.getElementById('notas')?.getBoundingClientRect().top + window.scrollY - 120); toast('Editando a consulta passada. Tudo salva sozinho.'); },
+    fimEdicao: () => { editando = null; organizar = false; re(); window.scrollTo(0, 0); toast('Consulta passada atualizada.'); },
+    dataEd: (el) => { const c = alvo(id, false); if (c && el.value) { c.data = el.value; salvar(); re(); } },
     cat: (el) => { const x = g(el.dataset.t); x.cat = x.cat === el.dataset.n ? null : el.dataset.n; salvar(); re(); },
     star: (el) => { const x = g(el.dataset.t); x.star = !x.star; salvar(); re(); },
     eye: (el) => { const x = g(el.dataset.t); x.eye = !x.eye; salvar(); re(); },
