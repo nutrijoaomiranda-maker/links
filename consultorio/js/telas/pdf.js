@@ -7,7 +7,7 @@ import * as M from '../modelo.js';
 import * as A from '../alimentos.js';
 
 const DEVER = 'Dever de casa';
-const ROTULO = { Positivo: 'Mandou bem', Negativo: 'Foco agora' };
+const ROTULO = { Positivo: '★ MANDOU BEM', Negativo: '▲ FOCO AGORA' };
 
 // Consulta que vai para o PDF: a de hoje (se já tem anotação) ou a última concluída.
 function consultaBase(id) {
@@ -26,20 +26,25 @@ const un = (a) => (a?.liquido ? 'ml' : 'g');
 
 function cabecalho(p, c) {
   const ag = M.agenda(p);
-  let linha1 = '', linha2 = '';
+  let linha1 = '', linha2 = '', fase = 0, proxTxt = '';
   if (ag.length) {
     const feitas = ag.filter((x) => x.feita).length;
     const n = c && c.concluida && c.encontro != null ? c.encontro + 1 : Math.min(ag.length, feitas + (c && !c.concluida ? 1 : 0));
-    if (n) linha1 = `Consulta ${n} de ${ag.length}`;
+    if (n) { linha1 = `Fase ${n} de ${ag.length}`; fase = n; }
     const futuras = ag.filter((x) => !x.feita);
     const prox = c && !c.concluida ? futuras[1] : futuras[0];
-    if (prox) linha2 = `Próximo encontro: ${br(prox.data, true)}${prox.hora ? `, ${prox.hora.replace(':00', 'h').replace(':', 'h')}` : ''}`;
+    if (prox) proxTxt = `${br(prox.data, true)}${prox.hora ? `, ${prox.hora.replace(':00', 'h').replace(':', 'h')}` : ''}`;
   }
   const data = c?.data || hoje();
+  const nMis = c ? M.pontosDe(c).filter((x) => x.cat === DEVER).length : 0;
   return `<header class="top">
     <div class="marca"><img src="img/tubarao-ciano.svg" alt=""><div class="w">SHARK<br>SQUAD<small>NUTRIÇÃO · KEEP MOVING</small></div></div>
     <div class="who"><b>${esc(p.nome)}</b><span>${[linha1, br(data, true)].filter(Boolean).join(' · ')}</span>${linha2 ? `<span>${linha2}</span>` : ''}</div>
-  </header><div class="pixbar"></div>`;
+  </header><div class="pixbar"></div>
+  ${ag.length ? `<div class="hud">
+    <div><span class="l">FASE</span><span class="v y">${fase || '-'} / ${ag.length}</span><div class="seg">${ag.map((_, i) => `<i class="${i < fase - 1 ? 'on' : i === fase - 1 ? 'cur' : ''}"></i>`).join('')}</div></div>
+    <div><span class="l">PRÓXIMO ENCONTRO</span><span class="v">${proxTxt || 'FIM DO PACOTE'}</span></div>
+    <div><span class="l">MISSÕES</span><span class="v y">${nMis} ATIVA${nMis === 1 ? '' : 'S'}</span></div></div>` : ''}`;
 }
 const mini = (titulo, p, extra = '') => `<header class="mini"><img src="img/tubarao-ciano.svg" alt=""><span class="px">${titulo}</span><span class="who" style="margin-left:auto"><b>${esc(p.nome)}</b>${extra}</span></header><div class="pixbar"></div>`;
 
@@ -47,15 +52,15 @@ function missoes(c) {
   if (!c) return '';
   const gs = M.pontosDe(c).filter((x) => x.cat === DEVER).map((x) => x.t);
   if (!gs.length) return '';
-  return `<section><h2><i></i>SUAS MISSÕES <small>até o próximo encontro · marque quando cumprir</small></h2>
-    <ul class="card mis">${gs.map((t, i) => `<li><span class="px n">${String(i + 1).padStart(2, '0')}</span><span class="box"></span>${esc(t)}</li>`).join('')}</ul></section>`;
+  return `<section><h2><i></i>MISSÕES DA FASE <small>até o próximo encontro · marque quando cumprir</small></h2>
+    <ul class="card mis">${gs.map((t, i) => `<li><span class="px n">Q${String(i + 1).padStart(2, '0')}</span><span class="box"></span>${esc(t)}</li>`).join('')}</ul></section>`;
 }
 function destaques(c) {
   if (!c) return '';
   const ps = M.pontosDe(c).filter((x) => x.eye && x.cat !== DEVER); const gs = ps.map((x) => x.t); const catDe = Object.fromEntries(ps.map((x) => [x.t, x.cat]));
   if (!gs.length) return '';
-  return `<section><h2><i></i>DESTAQUES DA CONSULTA</h2><div class="dest">${gs.map((t) => { const cat = catDe[t]; const r = ROTULO[cat];
-    return `<div class="${esc(cat || '')}">${r ? `<b>${r}:</b> ` : ''}${esc(t)}</div>`; }).join('')}</div></section>`;
+  return `<section><h2><i></i>CONQUISTAS</h2><div class="dest">${gs.map((t) => { const cat = catDe[t]; const r = ROTULO[cat];
+    return `<div class="${esc(cat || '')}">${r ? `<b>${r}</b>` : ''}${esc(t)}</div>`; }).join('')}</div></section>`;
 }
 
 function evolucao(p) {
@@ -92,7 +97,7 @@ function evolucao(p) {
     .filter(([, f]) => u3.some((x) => Number.isFinite(f(x))));
   const tabela = `<table class="mt"><tr><th></th>${u3.map((x, i) => `<th>${br(x.data)}${i === u3.length - 1 && x.data === hoje() ? ' · HOJE' : ''}</th>`).join('')}</tr>
     ${linhas.map(([n, f, u]) => `<tr><td>${n}</td>${u3.map((x, i) => `<td class="${i === u3.length - 1 ? 'now' : ''}">${Number.isFinite(f(x)) ? fmt(f(x)) + u : '—'}</td>`).join('')}</tr>`).join('')}</table>`;
-  return `<section><h2><i></i>SUA EVOLUÇÃO <small>${ps.length > 1 ? `desde ${br(ini.data)}` : br(ini.data)}</small></h2>
+  return `<section><h2><i></i>SEU PROGRESSO <small>${ps.length > 1 ? `desde ${br(ini.data)}` : br(ini.data)}</small></h2>
     ${stats.length ? `<div class="stats">${stats.join('')}</div>` : ''}
     <div class="card chart" style="margin-top:5mm">${graf}${tabela}</div></section>`;
 }
@@ -101,7 +106,7 @@ function evolucao(p) {
 const temVeg = (r) => r.vegAB || /grupos?\s*a\b|\ba\s+e\s+b\b/i.test(r.obs || '');
 function listaVeg() {
   const c = S.db.config;
-  return `<div class="card vegs"><h2 style="margin-bottom:2mm"><i></i>VEGETAIS À VONTADE <small>baixíssimas calorias: use sem pesar</small></h2>
+  return `<div class="card vegs"><h2 style="margin-bottom:2mm"><i></i>POWER-UPS À VONTADE <small>baixíssimas calorias: use sem pesar</small></h2>
     <div class="vg"><div><b>Grupo A</b><span>${esc(c.vegA || '')}</span></div><div><b>Grupo B</b><span>${esc(c.vegB || '')}</span></div></div></div>`;
 }
 function plano(p, v, pr, varios) {
@@ -133,13 +138,14 @@ function checklist(p, pls) {
   const refs = [...vistos.values()].sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99'));
   const caixas = '<td><span class="box"></span></td>'.repeat(7);
   const c = S.db.config;
-  return `<div class="pg">${mini('CHECKLIST DA SEMANA', p, ' · semana de ____/____')}
+  return `<div class="pg">${mini('PLACAR DA SEMANA', p, ' · semana de ____/____')}
     <div class="corpo">
       <p class="lead">Marque cada refeição que você fez conforme o plano. Não precisa ser perfeito: o objetivo é enxergar a sua semana.</p>
       <div class="card"><table class="ck"><tr><th>REFEIÇÃO</th>${['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB', 'DOM'].map((d) => `<th>${d}</th>`).join('')}</tr>
         ${refs.map((r) => `<tr><td><small>${esc(r.hora || '')}</small>${esc(r.nome)}</td>${caixas}</tr>`).join('')}
         <tr class="meta"><td><small>META</small>Água</td>${caixas}</tr><tr class="meta"><td><small>META</small>Treino</td>${caixas}</tr></table></div>
       ${c.nutriNome ? `<div class="card sig"><div><span class="px" style="font-size:6.5pt;color:var(--mute)">NUTRICIONISTA</span><b>${esc(c.nutriNome)}</b><span style="font-size:9pt;color:var(--mute)">${['Nutricionista', c.nutriCrn && `CRN ${esc(c.nutriCrn)}`, c.nutriSite && esc(c.nutriSite)].filter(Boolean).join(' · ')}</span></div><img src="img/tubarao-azul.svg" alt=""></div>` : ''}
+      <div class="gameover"><span>CONTINUE? <span class="blink">▶ SIM</span></span><span>KEEP MOVING.</span></div>
     </div></div>`;
 }
 

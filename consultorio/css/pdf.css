@@ -83,9 +83,44 @@
 .doc .vazio{color:var(--mute);font-style:italic;padding:3mm 4mm}
 .doc .rod{display:none}
 
+/* Tema fliperama anos 90 (aprovado 15/12). Pixel nos títulos e números; texto em Montserrat. */
+.doc{--px:3px}
+.doc .pxb{box-shadow:0 calc(-1*var(--px)) 0 0 var(--navy),0 var(--px) 0 0 var(--navy),calc(-1*var(--px)) 0 0 0 var(--navy),var(--px) 0 0 0 var(--navy),calc(var(--px)*2) calc(var(--px)*2) 0 0 var(--blue)}
+/* HUD */
+.doc .hud{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:4mm;background:#000;color:#fff;padding:3.5mm 14mm 4mm;font:400 7pt/1.6 SSPixel,monospace}
+.doc .hud .l{color:var(--cyan);display:block;margin-bottom:1.6mm}
+.doc .hud .v{font-size:9pt;color:#fff}
+.doc .hud .v.y{color:var(--yellow)}
+.doc .hud .seg{display:flex;gap:1.2mm;margin-top:1.4mm}
+.doc .hud .seg i{width:7mm;height:3mm;background:#223;border:1px solid #445}
+.doc .hud .seg i.on{background:var(--yellow);border-color:var(--yellow)}
+.doc .hud .seg i.cur{background:var(--cyan);border-color:var(--cyan);animation:none}
+/* títulos */
+.doc h2{font-size:9.5pt}
+.doc h2 i{width:0;height:0;background:none;box-shadow:none;margin-right:0;border-left:2.4mm solid var(--blue);border-top:1.6mm solid transparent;border-bottom:1.6mm solid transparent}
+.doc section>h2::after,.doc .card>h2::after{content:"";flex:1;height:1mm;margin-left:3mm;background:repeating-linear-gradient(90deg,var(--cyan) 0 1.5mm,transparent 1.5mm 3mm)}
+.doc h2 small{order:3}
+/* caixas com canto pixel */
+.doc .card{border:0;box-shadow:0 -3px 0 0 var(--navy),0 3px 0 0 var(--navy),-3px 0 0 0 var(--navy),3px 0 0 0 var(--navy),6px 6px 0 0 var(--blue);margin:3px}
+.doc .meal{border:0;box-shadow:0 -3px 0 0 var(--navy),0 3px 0 0 var(--navy),-3px 0 0 0 var(--navy),3px 0 0 0 var(--navy),6px 6px 0 0 var(--cyan);margin:3px}
+.doc .meal .hd{background:var(--navy)}
+.doc .meal .hd .px{font-size:10pt}
+.doc .mis .n{font-size:7pt;color:var(--blue)}
+.doc .box{width:5mm;height:5mm;border:0;background:#fff;box-shadow:0 -2px 0 0 var(--navy),0 2px 0 0 var(--navy),-2px 0 0 0 var(--navy),2px 0 0 0 var(--navy);margin:2px}
+.doc .dest div{background:#fff;border:0;border-left:0;box-shadow:0 -2px 0 0 var(--yellow),0 2px 0 0 var(--yellow),-2px 0 0 0 var(--yellow),2px 0 0 0 var(--yellow);margin:2px}
+.doc .dest div b{font:400 7pt SSPixel;color:var(--blue2);display:block;margin-bottom:1.5mm}
+.doc .stat b{font:400 16pt/1.1 SSPixel;letter-spacing:-.02em}
+.doc .stat b small{font-size:8pt}
+.doc .stat em{font:400 6.5pt SSPixel}
+.doc .it::before{width:1.8mm;height:1.8mm;background:var(--yellow);box-shadow:0 0 0 .5px var(--navy)}
+.doc .obs{border-top:0;box-shadow:inset 0 2px 0 var(--yellow)}
+.doc .ck th{font-size:6.5pt}
+.doc .gameover{display:flex;justify-content:space-between;align-items:center;font:400 7pt SSPixel;color:var(--navy);padding:2mm 1mm}
+.doc .gameover .blink{color:var(--blue)}
+
 @media print{
   @page{size:A4;margin:10mm 0 13mm;
-    @bottom-left{content:"SHARK SQUAD · KEEP MOVING.";font:400 6.5pt SSPixel,monospace;color:#0A1628;padding-left:14mm}
+    @bottom-left{content:"PRESS START · SHARK SQUAD";font:400 6.5pt SSPixel,monospace;color:#0A1628;padding-left:14mm}
     @bottom-right{content:"página " counter(page) " de " counter(pages);font:400 8pt SSMont,sans-serif;color:#5A6478;padding-right:14mm}}
   @page :first{margin-top:0}
   html,body{background:#fff!important;padding:0!important;margin:0!important}
