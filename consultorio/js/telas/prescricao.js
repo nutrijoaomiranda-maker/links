@@ -73,6 +73,7 @@ function refeicao(r) {
       ${r.opcoes.length > 1 ? `<button class="btn sm" data-a="tirarOp" data-r="${r.id}" title="Apagar a opção aberta">Apagar opção ${(r.opAtiva || 0) + 1}</button>` : ''}
       <span class="sp"></span>
       <button class="btn sm ${r.vegAB ? 'on' : ''}" data-a="vegAB" data-r="${r.id}" title="Vegetais dos grupos A e B à vontade nesta refeição. O PDF mostra a lista.">${r.vegAB ? '✓ ' : ''}Vegetais A e B à vontade</button>
+      <button class="btn sm" data-a="copiarRef" data-r="${r.id}" title="Copiar os alimentos de uma refeição deste ou de outro planejamento">Copiar de…</button>
       <button class="btn sm" data-a="editarRef" data-r="${r.id}">Editar</button>
       <button class="btn sm" data-a="recolher" data-r="${r.id}">${r.fechada ? 'Abrir' : 'Recolher'}</button>
     </div>
@@ -194,12 +195,23 @@ function dlgPlano(id, v, pl) {
   });
 }
 
-function dlgRefeicao(id, pr, r) {
+// Refeições que dá para copiar: as deste planejamento e as dos outros planejamentos da mesma versão.
+function copiaveis(id, pr, sem) {
+  const pls = M.planosDe(versao(id)); const outros = pls.filter((x) => x !== pr);
+  const op = (pl, x) => `<option value="${x.id}">${pls.length > 1 ? `${esc(pl.nome)} › ` : ''}${esc(x.hora ? x.hora + ' ' : '')}${esc(x.nome)}</option>`;
+  const grupo = (pl) => pl.refeicoes.filter((x) => x !== sem).map((x) => op(pl, x)).join('');
+  return [pr, ...outros].map((pl) => { const g = grupo(pl); return g ? `<optgroup label="${esc(pl.nome)}${pl === pr ? ' (este)' : ''}">${g}</optgroup>` : ''; }).join('');
+}
+const acharRef = (id, rid) => { for (const pl of M.planosDe(versao(id))) { const x = pl.refeicoes.find((y) => y.id === rid); if (x) return x; } return null; };
+const clonar = (base) => { const c = JSON.parse(JSON.stringify(base)); c.opcoes.forEach((o) => o.itens.forEach((it) => (it.id = uid()))); return c; };
+function dlgRefeicao(id, pr, r, focoCopia) {
   const d = { hora: r?.hora || '', nome: r?.nome || '', copiar: '' };
+  const lista = copiaveis(id, pr, r);
   modal.abrir(r ? 'Editar refeição' : 'Nova refeição', () => `
     <div class="grid">${campo('Horário', `<input type="time" class="field" data-in="v" data-k="hora" value="${esc(d.hora)}" autofocus>`)}${campo('Nome', `<input class="field" data-in="v" data-k="nome" value="${esc(d.nome)}" placeholder="ex.: Lanche da tarde">`)}</div>
     ${r ? '' : `<div><span class="lbl">Sugestões</span><div class="flex" style="gap:3px">${SUGESTOES.filter(([, n]) => !pr.refeicoes.some((x) => x.nome === n)).map(([h, n]) => `<button class="btn sm" data-a="sug" data-h="${h}" data-n="${esc(n)}">${n}</button>`).join('')}</div></div>
-    <label><span class="lbl">Começar</span><select class="field" data-ch="v" data-k="copiar"><option value="">em branco</option>${pr.refeicoes.map((x) => `<option value="${x.id}" ${d.copiar === x.id ? 'selected' : ''}>copiando ${esc(x.nome)}</option>`).join('')}</select></label>`}
+    <label><span class="lbl">Começar</span><select class="field" data-ch="v" data-k="copiar"><option value="">em branco</option>${lista.replace(`value="${d.copiar}"`, `value="${d.copiar}" selected`)}</select><span class="q" style="font-size:13px">Dá para copiar de qualquer planejamento: alimentos, quantidades, trocas e observação.</span></label>`}
+    ${r && lista ? `<label><span class="lbl">Copiar o conteúdo de outra refeição</span><select class="field" data-ch="v" data-k="copiar" ${focoCopia ? 'autofocus' : ''}><option value="">não copiar (manter como está)</option>${lista.replace(`value="${d.copiar}"`, `value="${d.copiar}" selected`)}</select><span class="q" style="font-size:13px">Troca as opções, alimentos, quantidades e observação desta refeição por uma cópia da escolhida. O horário e o nome continuam os daqui.</span></label>` : ''}
     <div class="flex" style="justify-content:space-between">${r ? '<button class="btn" data-a="apagar">Apagar refeição</button>' : '<span></span>'}<span class="flex"><button class="btn" data-a="fechar">Cancelar</button><button class="btn strong" data-a="ok">${r ? 'Salvar' : 'Criar refeição'}</button></span></div>`,
   {
     v: (el) => { d[el.dataset.k] = el.value; },
@@ -207,11 +219,13 @@ function dlgRefeicao(id, pr, r) {
     apagar: () => { if (!confirm(`Apagar a refeição ${r.nome}?`)) return; pr.refeicoes = pr.refeicoes.filter((x) => x !== r); salvar(); modal.fechar(); atualizar(); },
     ok: () => {
       if (!d.nome.trim()) return toast('Falta o nome da refeição.');
-      if (r) Object.assign(r, { hora: d.hora, nome: d.nome.trim() });
-      else {
-        const base = pr.refeicoes.find((x) => x.id === d.copiar);
-        const nova = base ? JSON.parse(JSON.stringify(base)) : { obs: '', opcoes: [{ itens: [] }], opAtiva: 0 };
-        nova.opcoes.forEach((o) => o.itens.forEach((it) => (it.id = uid())));
+      const base = d.copiar ? acharRef(id, d.copiar) : null;
+      if (r) {
+        if (base && r.opcoes.some((o) => o.itens.length) && !confirm(`Trocar o conteúdo de ${r.nome} pela cópia de ${base.nome}?`)) return;
+        Object.assign(r, { hora: d.hora, nome: d.nome.trim() });
+        if (base) { const c = clonar(base); Object.assign(r, { opcoes: c.opcoes, opAtiva: 0, obs: c.obs || '', vegAB: !!c.vegAB }); }
+      } else {
+        const nova = base ? clonar(base) : { obs: '', opcoes: [{ itens: [] }], opAtiva: 0 };
         pr.refeicoes.push(Object.assign(nova, { id: uid(), hora: d.hora, nome: d.nome.trim(), fechada: false }));
       }
       salvar(); modal.fechar(); atualizar();
@@ -343,6 +357,7 @@ export function acoes(id) {
     obsRef: (el) => { ref(el).obs = el.value; salvar(); },
     novaRef: () => dlgRefeicao(id, pr()),
     editarRef: (el) => dlgRefeicao(id, pr(), ref(el)),
+    copiarRef: (el) => dlgRefeicao(id, pr(), ref(el), true),
     recolher: (el) => { const r = ref(el); r.fechada = !r.fechada; salvar(); re(); },
     op: (el) => { ref(el).opAtiva = +el.dataset.k; salvar(); re(); },
     novaOp: (el) => { const r = ref(el); r.opcoes.push({ itens: [] }); r.opAtiva = r.opcoes.length - 1; salvar(); re(); },
