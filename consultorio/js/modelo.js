@@ -83,7 +83,8 @@ export const BIO = [
   ['gord', '% gordura', '%'], ['mGord', 'Massa de gordura', 'kg'], ['musc', '% massa muscular', '%'], ['mMusc', 'Massa muscular', 'kg'],
   ['mLivre', 'Massa livre de gordura', 'kg'], ['osso', 'Peso ósseo', 'kg'], ['visc', 'Gordura visceral', ''], ['agua', 'Água corporal', '%'], ['idadeMet', 'Idade metabólica', 'anos']
 ];
-export const CIRC = [['cintura', 'Cintura'], ['abdomen', 'Abdômen'], ['quadril', 'Quadril'], ['torax', 'Tórax'], ['bracoD', 'Braço D'], ['bracoE', 'Braço E'], ['coxaD', 'Coxa D'], ['coxaE', 'Coxa E'], ['pant', 'Panturrilha']];
+// bracoD/bracoE e coxaD/coxaE mantêm a chave antiga para não perder medidas já salvas.
+export const CIRC = [['cintura', 'Cintura'], ['abdomen', 'Abdômen'], ['quadril', 'Quadril'], ['torax', 'Tórax'], ['bracoD', 'Braço relaxado D'], ['bracoE', 'Braço relaxado E'], ['bracoContD', 'Braço contraído D'], ['bracoContE', 'Braço contraído E'], ['coxaD', 'Coxa medial D'], ['coxaE', 'Coxa medial E'], ['pant', 'Panturrilha']];
 export const DOBRAS = [['triceps', 'Tríceps'], ['biceps', 'Bíceps'], ['subesc', 'Subescapular'], ['suprail', 'Suprailíaca'], ['abd', 'Abdominal'], ['coxa', 'Coxa'], ['peit', 'Peitoral'], ['axilar', 'Axilar média']];
 export const imc = (peso, alt) => (peso > 0 && alt > 0 ? peso / ((alt / 100) ** 2) : NaN);
 
