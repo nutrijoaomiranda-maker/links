@@ -30,6 +30,8 @@ export function exemplo() {
   pes('ana', -60, 71.0, { gord: 31.0, mMusc: 26.1, agua: 51.2 }, 'consulta');
   pes('ana', -30, 70.2, { gord: 30.3, mMusc: 26.4, agua: 51.6 }, 'consulta');
   pes('ana', -18, 69.6, {}); pes('ana', -4, 68.9, { gord: 29.4, mMusc: 26.7, agua: 51.9 });
+  { const c = { '-60': { cintura: 78, abdomen: 84, quadril: 102, bracoD: 28.5, bracoE: 28, bracoContD: 30, bracoContE: 29.5, coxaD: 56, coxaE: 55.5 }, '-30': { cintura: 76.5, abdomen: 82, quadril: 101, bracoD: 28.5, bracoE: 28.2, bracoContD: 30.4, bracoContE: 30, coxaD: 55.5, coxaE: 55 }, '-4': { cintura: 75, abdomen: 80.5, quadril: 100, bracoD: 28.8, bracoE: 28.4, bracoContD: 30.9, bracoContE: 30.5, coxaD: 55, coxaE: 54.6 } };
+    for (const x of d.pesagens) if (x.pacienteId === 'ana') { const n = Object.keys(c).find((k) => x.data === D(+k)); if (n) x.circ = c[n]; } }
   pes('bruno', -55, 72.0, { gord: 18.0, mMusc: 33.0 }, 'consulta'); pes('bruno', -10, 73.1, { gord: 17.6, mMusc: 33.8 });
   pes('carla', 0, 64.0, {}, 'consulta');
 

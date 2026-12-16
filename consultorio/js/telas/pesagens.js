@@ -2,7 +2,7 @@
 import { S, salvar } from '../store.js';
 import { esc, hoje, uid, br, num, fmt } from '../util.js';
 import { janela, campo, toast } from '../ui.js';
-import { render as atualizar } from '../app.js';
+import { render as atualizar, abrirParaPaciente } from '../app.js';
 import * as M from '../modelo.js';
 import { graficos } from '../graficos.js';
 
@@ -48,7 +48,7 @@ export function render(id) {
   const im = M.imc(num(f.peso), num(f.altura));
   const hist = M.pesagensDe(id).reverse();
   return `
-  <div class="flex"><h1>Pesagens — ${esc(p.nome)}</h1><span class="sp"></span><a class="btn" href="#/consulta/${id}">◂ Voltar para a consulta</a></div>
+  <div class="flex"><h1>Pesagens — ${esc(p.nome)}</h1><span class="sp"></span><button class="btn" data-a="mostrar" title="Abre numa aba nova só as pesagens, medidas e gráficos, sem as suas anotações">Mostrar ao paciente ↗</button><a class="btn" href="#/consulta/${id}">◂ Voltar para a consulta</a></div>
   <div class="row">
     ${janela(f.id ? 'Editar pesagem' : 'Nova pesagem', `<div class="pad" id="form">
       <div class="grid">
@@ -85,6 +85,7 @@ export function acoes(id) {
   const re = () => atualizar(id);
   const guardarAbertos = () => document.querySelectorAll('details[data-grupo]').forEach((d) => (abertos[d.dataset.grupo] = d.open));
   return {
+    mostrar: () => abrirParaPaciente(id),
     v: (el) => { f[el.dataset.k] = el.value; calc(); },
     g: (el) => { f[el.dataset.grupo][el.dataset.k] = el.value; calc(); },
     re: () => { guardarAbertos(); re(); },

@@ -147,3 +147,20 @@ select.field,input.field[inputmode],.ref input.field:not([data-in="busca"]){font
 .crt-graf .q{color:#B8955B}
 .crt-graf path{filter:drop-shadow(0 0 3px rgba(255,170,40,.7))}
 input[type=checkbox],input[type=radio]{accent-color:var(--laranja)}
+
+/* ---------- aba "mostrar ao paciente" ---------- */
+body.vitrine .nav{display:none}
+body.vitrine .body{padding-top:22px;gap:18px}
+.vit-cab{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 26px}
+.vit-cab h1{font-size:40px}
+.vit-info{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:17px;flex:1;padding-bottom:4px}
+.vit-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.vit-kpis .kpi{display:flex;flex-direction:column;gap:3px;padding:14px 18px}
+.vit-kpis .kpi b{font-size:54px}.vit-kpis .kpi b small{font-size:26px}
+.kpi .bom{color:#B7C85A}.kpi .ruim{color:#FF8A50}.kpi .neutro{color:#C9A56B}
+.kpi .q{font-size:15px}
+table.mostra td,table.mostra th{font-size:17px;padding:8px 14px}
+table.mostra td small{font-size:13px;color:var(--q)}
+table.mostra td.now{font-size:20px}
+table.mostra td.tot{font-weight:700}
+.mostra .bom{color:var(--ok)}.mostra .ruim{color:var(--laranja)}.mostra .neutro{color:var(--q)}

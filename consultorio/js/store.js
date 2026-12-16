@@ -149,6 +149,7 @@ export function salvar() {
   timer = setTimeout(salvarAgora, 600);
 }
 export async function salvarAgora() {
+  if (S.modo === 'vitrine') return;
   clearTimeout(timer);
   try { await escrever(); } catch (e) { S.erro = 'Não consegui salvar: ' + e.message; }
   avisar();

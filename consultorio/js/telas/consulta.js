@@ -2,7 +2,7 @@
 import { S, salvar } from '../store.js';
 import { esc, hoje, uid, br, fmt, idade, difDias } from '../util.js';
 import { janela, toast } from '../ui.js';
-import { render as atualizar } from '../app.js';
+import { render as atualizar, abrirParaPaciente } from '../app.js';
 import * as M from '../modelo.js';
 import { graficos } from '../graficos.js';
 import { esqueleto, acoesEsqueleto } from './esqueleto.js';
@@ -145,7 +145,7 @@ export function render(id) {
     <h1>${esc(p.nome)}${i != null ? `, ${i}` : ''}</h1>
     <span><b>Consulta ${M.consultaXdeN(p)}</b></span><span>${esc(p.pacote ? 'Pacote ' + p.pacote.nome.toLowerCase() : 'Sem pacote')}</span>
     ${ult != null ? `<span>Última consulta há ${ult} dia${ult === 1 ? '' : 's'}</span>` : ''}${p.objetivo ? `<span>Objetivo: ${esc(p.objetivo)}</span>` : ''}
-    <span class="sp"></span><a class="btn sm" href="#/cadastro/${p.id}">Cadastro</a>
+    <span class="sp"></span><button class="btn sm" data-a="mostrar" title="Abre numa aba nova só as pesagens, medidas e gráficos, sem as suas anotações">Mostrar ao paciente ↗</button><a class="btn sm" href="#/cadastro/${p.id}">Cadastro</a>
   </div>
   <div class="row" style="align-items:stretch">
     ${janela('Cola da consulta passada', `<div class="note pad" style="margin-top:3px;padding:14px 16px 16px;gap:14px;flex:1">${cola(p, ant, c)}</div>`, { dir: ant ? br(ant.data) : '', cls: 'grow' })}
@@ -167,6 +167,7 @@ export function acoes(id) {
   const re = () => atualizar(id);
   const ponto = (el) => garantirPontos(alvo(id, true)).find((x) => x.id === el.dataset.id);
   return {
+    mostrar: () => abrirParaPaciente(id),
     notas: (el) => {
       const c = alvo(id, true); c.notas = el.value; salvar();
       const b = document.querySelector('[data-a="concluir"]'); if (b) b.disabled = !c.notas.trim();

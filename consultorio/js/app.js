@@ -12,8 +12,9 @@ import * as planos from './telas/planos.js';
 import * as config from './telas/config.js';
 import * as pdf from './telas/pdf.js';
 import * as agenda from './telas/agenda.js';
+import * as mostrar from './telas/mostrar.js';
 
-const telas = { pacientes, agenda, cadastro, consulta, pesagens, prescricao, planos, config, pdf };
+const telas = { pacientes, agenda, cadastro, consulta, pesagens, prescricao, planos, config, pdf, mostrar };
 const view = document.getElementById('view');
 const nav = document.getElementById('nav');
 let atual = null, ultimaTela = '';
@@ -41,7 +42,8 @@ export function render() {
   if (!S.db) return;
   const { nome, id } = rota();
   atual = telas[nome];
-  menu(nome, id);
+  document.body.classList.toggle('vitrine', nome === 'mostrar');
+  if (nome === 'mostrar') nav.innerHTML = ''; else menu(nome, id);
   const y = nome === ultimaTela ? window.scrollY : 0;
   view.innerHTML = atual.render(id);
   ligar(view, atual.acoes(id));
@@ -84,4 +86,15 @@ function boasVindas(situacao) {
   });
 }
 
-iniciar().then((r) => (r === 'ok' ? render() : boasVindas(r)));
+// A aba "mostrar ao paciente" lê os dados da aba do consultório que a abriu (só leitura, nada é salvo).
+window.__consultorio = S;
+const daAbaPrincipal = () => { try { const o = window.opener?.__consultorio; if (o?.db) { S.db = JSON.parse(JSON.stringify(o.db)); S.modo = 'vitrine'; return true; } } catch { /* aba fechada */ } return false; };
+export const abrirParaPaciente = (id) => window.open(`${location.pathname}#/mostrar/${encodeURIComponent(id)}`, '_blank');
+if (location.hash.startsWith('#/mostrar') && daAbaPrincipal()) {
+  document.getElementById('status').textContent = 'só para ver · nada aqui altera os dados';
+  document.getElementById('titulo').textContent = 'Shark Squad · Nutrição';
+  render();
+  const atualizarVitrine = () => { if (S.modo === 'vitrine' && daAbaPrincipal()) render(); };
+  window.addEventListener('focus', atualizarVitrine);
+  window.addEventListener('consultorio:atualizar-vitrine', atualizarVitrine);
+} else iniciar().then((r) => (r === 'ok' ? render() : boasVindas(r)));
