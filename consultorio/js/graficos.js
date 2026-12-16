@@ -19,13 +19,13 @@ function grafico(nome, pts, un) {
   const ticks = [lo + pad, (lo + hi) / 2, hi - pad];
   const ult = pts.at(-1), pri = pts[0], dif = ult.v - pri.v;
   const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.d).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
-  return `<figure style="margin:0;flex:1 1 280px;min-width:240px" class="field">
+  return `<figure style="margin:0;flex:1 1 280px;min-width:240px" class="field crt-graf">
     <figcaption class="flex" style="justify-content:space-between;padding:6px 10px 0"><b>${esc(nome)}</b><span><b>${fmt(ult.v)} ${un}</b> ${pts.length > 1 ? `<span class="q">${dif > 0 ? '▲' : dif < 0 ? '▼' : '='} ${fmt(Math.abs(dif))} desde ${br(pri.d)}</span>` : ''}</span></figcaption>
     <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="${esc(nome)}: ${pts.map((p) => `${br(p.d)} ${fmt(p.v)} ${un}`).join(', ')}">
-      ${ticks.map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#d8d8d8" stroke-width="1"/><text x="${L - 5}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#606060">${fmt(v)}</text>`).join('')}
-      <text x="${L}" y="${H - 6}" font-size="10" fill="#606060">${br(pri.d)}</text>${pts.length > 1 ? `<text x="${W - R}" y="${H - 6}" font-size="10" fill="#606060" text-anchor="end">${br(ult.d)}</text>` : ''}
-      <path d="${line}" fill="none" stroke="#0066FF" stroke-width="2" stroke-linejoin="round"/>
-      ${pts.map((p, i) => `<g><circle cx="${x(p.d)}" cy="${y(p.v)}" r="${i === pts.length - 1 ? 5 : 4}" fill="${i === pts.length - 1 ? '#0A1628' : '#0066FF'}" stroke="#fff" stroke-width="2"/><circle cx="${x(p.d)}" cy="${y(p.v)}" r="12" fill="transparent"><title>${br(p.d, true)}: ${fmt(p.v)} ${un}</title></circle></g>`).join('')}
+      ${ticks.map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#4A3820" stroke-width="1"/><text x="${L - 5}" y="${y(v) + 4}" text-anchor="end" font-size="12" font-family="RFCrt,monospace" fill="#C9A56B">${fmt(v)}</text>`).join('')}
+      <text x="${L}" y="${H - 6}" font-size="12" font-family="RFCrt,monospace" fill="#C9A56B">${br(pri.d)}</text>${pts.length > 1 ? `<text x="${W - R}" y="${H - 6}" font-size="12" font-family="RFCrt,monospace" fill="#C9A56B" text-anchor="end">${br(ult.d)}</text>` : ''}
+      <path d="${line}" fill="none" stroke="#FFB33A" stroke-width="2.5" stroke-linejoin="round"/>
+      ${pts.map((p, i) => `<g><circle cx="${x(p.d)}" cy="${y(p.v)}" r="${i === pts.length - 1 ? 5 : 4}" fill="${i === pts.length - 1 ? '#FFB33A' : '#1C150D'}" stroke="#FFB33A" stroke-width="2"/><circle cx="${x(p.d)}" cy="${y(p.v)}" r="12" fill="transparent"><title>${br(p.d, true)}: ${fmt(p.v)} ${un}</title></circle></g>`).join('')}
     </svg></figure>`;
 }
 
@@ -34,5 +34,5 @@ export function graficos(id) {
   const gs = MEDIDAS.map(([n, f, un]) => [n, ps.map((x) => ({ d: x.data, v: f(x) })).filter((p) => Number.isFinite(p.v)), un]).filter(([, pts]) => pts.length);
   if (!gs.length) return '<div class="q" style="padding:8px">Sem pesagens ainda.</div>';
   return `<div class="flex" style="gap:8px;align-items:stretch;padding:6px 2px">${gs.map(([n, pts, un]) => grafico(n, pts, un)).join('')}</div>
-    <span class="q" style="font-size:12px;padding:0 4px">Passe o mouse num ponto para ver a data e o valor. O ponto escuro é a pesagem mais recente.</span>`;
+    <span class="q" style="font-size:12px;padding:0 4px">Passe o mouse num ponto para ver a data e o valor. O ponto cheio é a pesagem mais recente.</span>`;
 }

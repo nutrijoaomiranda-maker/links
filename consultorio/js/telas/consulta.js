@@ -152,7 +152,7 @@ export function render(id) {
     ${janela('Os 3 indicadores', indicadores(p, ant, c), { dir: '3 últimas pesagens', cls: 'side' }).replace('class="win side"', 'class="win side" style="flex:1 1 460px"')}
   </div>
   ${M.pesagensDe(p.id).length > 1 ? `<details class="win" ${graf ? 'open' : ''} data-a="graf"><summary class="bar" style="cursor:pointer">Gráficos de evolução</summary>${graficos(p.id)}</details>` : ''}
-  ${ed ? `<div class="field flex" style="padding:8px 14px;background:#ffffe1;justify-content:space-between"><b>Editando a consulta de ${br(ed.data, true)}</b>
+  ${ed ? `<div class="field flex" style="padding:8px 14px;background:var(--note);justify-content:space-between"><b>Editando a consulta de ${br(ed.data, true)}</b>
     <span class="flex"><span style="font-size:14px">Data:</span><input type="date" id="dataEd" aria-label="Data da consulta" style="width:auto" class="field" data-ch="dataEd" value="${ed.data}"><button class="btn strong" data-a="fimEdicao">Terminar edição ✓</button></span></div>` : ''}
   <div class="row" style="align-items:stretch">${janela(ed ? `Bloco de notas — consulta de ${br(ed.data)}` : 'Bloco de notas — consulta de hoje', `
     <textarea class="field" id="notas" data-in="notas" aria-label="Anotações da consulta" style="margin-top:3px;min-height:240px;padding:12px 14px;font:17px/1.6 Tahoma,Verdana,sans-serif" placeholder="Escreva solto. Este texto fica guardado só para você.">${esc(nb?.notas || '')}</textarea>

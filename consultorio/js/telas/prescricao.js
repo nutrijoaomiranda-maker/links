@@ -65,8 +65,8 @@ function item(r, it, ix) {
 function refeicao(r) {
   const op = opcao(r); const t = soma(op.itens);
   const favs = S.db.config.favoritos.map((ref) => A.alimento(ref)).filter(Boolean);
-  return `<section class="win" id="ref-${r.id}">
-    <div class="bar"><span>${esc(r.hora || '--:--')} · ${esc(r.nome)}</span><small class="flex" style="gap:10px"><span>P ${f0(t.prot)} g</span><span>C ${f0(t.carb)} g</span><span>G ${f0(t.lip)} g</span><b>${f0(t.kcal)} kcal</b></small></div>
+  return `<section class="win ref" id="ref-${r.id}">
+    <div class="bar"><span><i class="hora">${esc(r.hora || '--:--')}</i>${esc(r.nome)}</span><small class="flex" style="gap:10px"><span>P ${f0(t.prot)} g</span><span>C ${f0(t.carb)} g</span><span>G ${f0(t.lip)} g</span><b>${f0(t.kcal)} kcal</b></small></div>
     <div class="flex" style="gap:3px;padding:6px 4px 0">
       ${r.opcoes.map((_, k) => `<button class="btn sm ${k === (r.opAtiva || 0) ? 'on' : ''}" data-a="op" data-r="${r.id}" data-k="${k}">Opção ${k + 1}</button>`).join('')}
       <button class="btn sm" data-a="novaOp" data-r="${r.id}">+ Opção</button>
@@ -124,20 +124,20 @@ function painel(p, pr) {
   return janela(`Cálculo do dia · ${esc(pr.nome || '')}`, `<div class="pad" style="padding:10px 8px;gap:10px">
     <div class="field" style="padding:10px 12px">
       <div class="flex" style="justify-content:space-between"><span class="h">Energia</span><label class="q flex" style="gap:4px">meta <input class="field" data-in="meta" value="${meta || ''}" inputmode="numeric" style="width:80px;min-height:28px;font-size:14px;padding:2px 6px" aria-label="Meta de kcal"> kcal</label></div>
-      <div style="font-size:30px;font-weight:700;line-height:1.2">${f0(tot.kcal)} kcal</div>
+      <div class="grande" style="font-size:30px;font-weight:700;line-height:1.2">${f0(tot.kcal)} kcal</div>
       <div id="energia">${energia(tot, meta)}</div>
       ${blocoTmb(p)}
     </div>
     <div class="field" style="padding:10px 12px;display:flex;flex-direction:column;gap:8px">
       ${mac.map(([n, k, c]) => { const pct = (kc[k] / kt) * 100; return `<div><div class="flex" style="justify-content:space-between"><span class="h">${n}</span><span class="num"><b>${f0(tot[k])} g</b> · ${f0(pct)}%</span></div>
-        <div class="meter" style="height:10px"><i style="width:${pct}%;background:${c}"></i></div><div class="q">${peso ? `${fmt(tot[k] / peso, 2)} g/kg (peso ${fmt(peso)} kg)` : 'sem peso para g/kg'}</div></div>`; }).join('')}
+        <div class="meter m-${k}" style="height:10px"><i style="width:${pct}%;background:${c}"></i></div><div class="q">${peso ? `${fmt(tot[k] / peso, 2)} g/kg (peso ${fmt(peso)} kg)` : 'sem peso para g/kg'}</div></div>`; }).join('')}
       <div class="q">Fibras: ${f0(tot.fibra)} g</div>
     </div>
     <div class="field" style="padding:8px 12px"><div class="h" style="margin-bottom:4px">Por refeição</div>
       ${pr.refeicoes.map((r) => { const s = soma(opcao(r).itens); return `<div class="flex" style="justify-content:space-between;font-size:14px;border-top:1px dotted #808080;padding:3px 0"><span>${esc(r.nome)}</span><span class="num">${f0(s.kcal)} kcal · P ${f0(s.prot)} g</span></div>`; }).join('') || '<div class="q">Sem refeições.</div>'}
     </div>
     <span class="q">Conta a opção aberta de cada refeição. Valores da TACO e dos seus alimentos.</span>
-  </div>`, { dir: 'opções abertas' });
+  </div>`, { dir: 'opções abertas', cls: 'terminal' });
 }
 
 export function render(id) {
@@ -161,7 +161,7 @@ export function render(id) {
   </div>
   <div class="row">
     <div class="grow" style="gap:10px;flex-basis:600px">
-      ${pr.refeicoes.map(refeicao).join('')}
+      <div class="linha-tempo" style="display:flex;flex-direction:column;gap:12px">${pr.refeicoes.map(refeicao).join('')}</div>
       <button class="btn strong" data-a="novaRef" style="align-self:flex-start">+ Refeição</button>
       ${janela('Observações gerais', `<textarea class="field" data-in="obsGeral" rows="3" style="margin-top:3px" placeholder="Água, suplementos, orientações gerais…" aria-label="Observações gerais">${esc(pr.obsGeral || '')}</textarea>`)}
     </div>
