@@ -1,5 +1,5 @@
 // Central de Treino: funciona offline. Mude VERSAO a cada atualização para o iPhone pegar a nova versão.
-const VERSAO = 'treino-v1';
+const VERSAO = 'treino-v2';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
