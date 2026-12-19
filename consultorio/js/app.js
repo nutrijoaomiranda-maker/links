@@ -23,18 +23,29 @@ export const ir = (h) => { if (location.hash === h) render(); else location.hash
 const rota = () => { const [, nome = 'pacientes', id = ''] = location.hash.split('/'); return { nome: telas[nome] ? nome : 'pacientes', id: decodeURIComponent(id) }; };
 export const pacienteDaRota = () => rota().id;
 
+// Ícones do menu lateral (traço simples, herdam a cor do texto).
+const ICONES = {
+  pacientes: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-4-5.5"/>',
+  agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  consulta: '<path d="M4 4h16v12H8l-4 4z"/>',
+  prescricao: '<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>',
+  planos: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',
+  pdf: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  pasta: '<path d="M3 7h6l2 2h10v10H3z"/>'
+};
+
 function menu(nome, id) {
   const comPaciente = (t) => (id && ['consulta', 'pesagens', 'prescricao', 'cadastro', 'pdf'].includes(nome) ? `#/${t}/${id}` : `#/${t}`);
-  const b = (href, t, on) => `<a class="btn ${on ? 'on' : ''}" href="${href}">${t}</a>`;
+  const b = (href, t, on, ic) => `<a class="btn ${on ? 'on' : ''}" href="${href}" ${on ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[ic]}</svg>${t}</a>`;
   const itens = [
-    b('#/pacientes', 'Pacientes', nome === 'pacientes' || nome === 'cadastro'),
-    b('#/agenda', 'Agenda', nome === 'agenda'),
-    b(comPaciente('consulta'), 'Consulta', nome === 'consulta' || nome === 'pesagens'),
-    b(comPaciente('prescricao'), 'Prescrição', nome === 'prescricao'),
-    b('#/planos', 'Planos e pagamentos', nome === 'planos')
+    b('#/pacientes', 'Pacientes', nome === 'pacientes' || nome === 'cadastro', 'pacientes'),
+    b('#/agenda', 'Agenda', nome === 'agenda', 'agenda'),
+    b(comPaciente('consulta'), 'Consulta', nome === 'consulta' || nome === 'pesagens', 'consulta'),
+    b(comPaciente('prescricao'), 'Prescrição', nome === 'prescricao', 'prescricao'),
+    b('#/planos', 'Planos e pagamentos', nome === 'planos', 'planos')
   ];
-  if (['consulta', 'prescricao', 'pesagens', 'pdf'].includes(nome)) itens.push(b(comPaciente('pdf'), 'PDF do paciente', nome === 'pdf'));
-  itens.push('<span class="sp"></span>', b('#/config', 'Pasta e backup', nome === 'config'));
+  if (['consulta', 'prescricao', 'pesagens', 'pdf'].includes(nome)) itens.push(b(comPaciente('pdf'), 'PDF do paciente', nome === 'pdf', 'pdf'));
+  itens.push('<span class="sp"></span>', b('#/config', 'Pasta e backup', nome === 'config', 'pasta'));
   nav.innerHTML = itens.join('');
 }
 

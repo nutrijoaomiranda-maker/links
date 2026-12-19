@@ -155,7 +155,7 @@ export function render(id) {
   ${ed ? `<div class="field flex" style="padding:8px 14px;background:var(--note);justify-content:space-between"><b>Editando a consulta de ${br(ed.data, true)}</b>
     <span class="flex"><span style="font-size:14px">Data:</span><input type="date" id="dataEd" aria-label="Data da consulta" style="width:auto" class="field" data-ch="dataEd" value="${ed.data}"><button class="btn strong" data-a="fimEdicao">Terminar edição ✓</button></span></div>` : ''}
   <div class="row" style="align-items:stretch">${janela(ed ? `Bloco de notas — consulta de ${br(ed.data)}` : 'Bloco de notas — consulta de hoje', `
-    <textarea class="field" id="notas" data-in="notas" aria-label="Anotações da consulta" style="margin-top:3px;min-height:240px;padding:12px 14px;font:17px/1.6 Tahoma,Verdana,sans-serif" placeholder="Escreva solto. Este texto fica guardado só para você.">${esc(nb?.notas || '')}</textarea>
+    <textarea class="field" id="notas" data-in="notas" aria-label="Anotações da consulta" style="margin-top:3px;min-height:240px;padding:12px 14px;font:16px/1.6 var(--txt)" placeholder="Escreva solto. Este texto fica guardado só para você.">${esc(nb?.notas || '')}</textarea>
     <div class="flex" style="justify-content:space-between;padding:8px 4px 4px"><span class="q">Salvo automaticamente</span>
     <span class="flex"><button class="btn ${organizar ? 'on' : ''}" data-a="organizar">${organizar ? 'Fechar esqueleto' : 'Esqueleto do planejamento'}</button></span></div>`, { dir: 'escreva solto', cls: 'grow' })}${organizar ? esqueleto(p) : ''}</div>
   ${pontos(nb)}

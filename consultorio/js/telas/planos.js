@@ -51,7 +51,7 @@ export function render() {
     <div class="side">
       ${janela('Recebido por mês', `<div class="field pad" style="margin-top:3px"><div style="display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:18px">
         ${meses.map(({ m, v }) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px"><span class="num" style="font-size:11px">${v ? brl(Math.round(v)).replace('R$', '').trim() : ''}</span>
-          <div style="width:100%;height:${(v / max) * 100}%;min-height:${v ? 2 : 0}px;background:${m === mes ? 'var(--navy)' : 'repeating-linear-gradient(0deg,var(--navy) 0 6px,#fff 6px 8px)'};border:1px solid #000"></div></div>`).join('')}
+          <div style="width:100%;height:${(v / max) * 100}%;min-height:${v ? 2 : 0}px;background:${m === mes ? 'var(--azul)' : '#B9D2FF'};border-radius:6px 6px 0 0"></div></div>`).join('')}
         </div><div style="display:flex;gap:8px">${meses.map(({ m }) => `<span class="q" style="flex:1;text-align:center">${nomeMes(m, true)}</span>`).join('')}</div></div>`, { dir: 'últimos 6 meses' })}
       ${janela('Meus planos', `<div class="pad list">${S.db.config.planos.map((p, i) => `<div class="flex"><span style="flex:1"><b>${esc(p.nome)}</b><br><span class="q">${p.meses} meses · ${p.encontros} consultas online · ${brl(Math.round(p.valor / p.meses))}/mês</span></span>
         <label class="flex" style="gap:4px">R$ <input class="field" data-ch="preco" data-i="${i}" value="${p.valor}" inputmode="decimal" style="width:90px" aria-label="Preço do ${esc(p.nome)}"></label></div>`).join('')}
