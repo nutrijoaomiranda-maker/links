@@ -1,0 +1,275 @@
+/* PDF do paciente (marca Shark Squad). Na tela é uma prévia; na impressão vira o PDF. */
+@font-face{font-family:SSPixel;src:url(../fonts/PressStart2P-400.woff2) format('woff2')}
+@font-face{font-family:SSMont;src:url(../fonts/Montserrat.woff2) format('woff2');font-weight:400 800}
+.doc{--navy:#0A1628;--blue:#0066FF;--blue2:#004DCC;--cyan:#00CFFF;--yellow:#FFD700;--green:#00A862;--red:#E0344A;--mute:#5A6478;--line:#D5DCE8;--tint:#F2F6FC;
+  width:210mm;max-width:100%;margin:0 auto;background:#fff;color:var(--navy);font:400 10pt/1.45 SSMont,Montserrat,sans-serif;box-shadow:0 0 0 2px #000,8px 8px 0 #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.doc *{box-sizing:border-box}
+.doc .px{font-family:SSPixel,monospace;letter-spacing:.02em}
+.doc .pg{padding-bottom:8mm}
+.doc .pg+.pg{border-top:6px dashed #808080}
+.doc .top{background:var(--navy);color:#fff;padding:8mm 14mm 7mm;display:flex;gap:7mm;align-items:center;position:relative}
+.doc .top::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff55 .5px,transparent .6px);background-size:7mm 6mm;opacity:.7}
+.doc .top>*{position:relative}
+.doc .marca{display:flex;align-items:center;gap:5mm}
+.doc .marca img{width:34mm;image-rendering:pixelated}
+.doc .marca .w{font:400 14pt/1.3 SSPixel;color:#fff}
+.doc .marca .w small{display:block;font-size:6.5pt;color:var(--cyan);margin-top:2.5mm}
+.doc .who{margin-left:auto;text-align:right}
+.doc .who b{display:block;font:800 17pt/1.15 SSMont;letter-spacing:-.01em}
+.doc .who span{display:block;font-size:9pt;color:#C9D6EA}
+.doc .pixbar{height:3mm;background:repeating-linear-gradient(90deg,var(--blue) 0 3mm,var(--cyan) 3mm 6mm,var(--blue2) 6mm 9mm)}
+.doc .mini{background:var(--navy);color:#fff;padding:5mm 14mm;display:flex;align-items:center;gap:4mm}
+.doc .mini img{width:16mm;image-rendering:pixelated}
+.doc .mini .px{font-size:8pt;color:var(--cyan)}
+.doc .mini .who{font-size:9pt;color:#C9D6EA}.doc .mini .who b{display:inline;font:700 9pt SSMont;color:#fff}
+.doc .corpo{padding:7mm 14mm 0;display:flex;flex-direction:column;gap:6mm}
+.doc h2{display:flex;align-items:center;gap:3mm;font:400 9pt SSPixel,monospace;color:var(--navy);margin:0 0 3mm}
+.doc h2 i{width:3mm;height:3mm;background:var(--blue);box-shadow:3mm 0 0 var(--cyan);margin-right:3mm;flex:0 0 auto}
+.doc h2.plnome{font-size:10.5pt;margin-bottom:4mm}
+.doc .vegs{padding:3.5mm 4mm;margin-bottom:4mm}
+.doc .vegs .vg{display:grid;grid-template-columns:1fr 1fr;gap:4mm;font-size:9pt;line-height:1.45}
+.doc .vegs .vg b{display:block;font-size:8.5pt;color:var(--blue2);margin-bottom:1mm}
+.doc .obs.veg{background:#e6fbff;border-top-color:var(--cyan)}
+.doc h2 small{font:500 8.5pt SSMont;color:var(--mute);margin-left:auto}
+.doc .card{border:2px solid var(--navy);box-shadow:1.4mm 1.4mm 0 var(--navy);background:#fff}
+.doc .lead{font-size:10pt;color:var(--mute);margin:0}
+.doc ul.mis{margin:0;padding:0}
+.doc .mis li{list-style:none;display:flex;gap:4mm;align-items:center;padding:3mm 4mm;border-top:1px dashed var(--line);font-size:11pt}
+.doc .mis li:first-child{border-top:0}
+.doc .box{width:5mm;height:5mm;border:2px solid var(--navy);background:#fff;flex:0 0 auto;display:inline-block;vertical-align:middle}
+.doc .mis .n{font:400 7pt SSPixel;color:var(--blue);width:8mm}
+.doc .dest{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.doc .dest div{background:var(--tint);border-left:2mm solid var(--cyan);padding:3mm 4mm;font-size:10pt;break-inside:avoid}
+.doc .dest div.Positivo{border-color:var(--yellow)}
+.doc .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+.doc .stat{padding:3.5mm 4mm}
+.doc .stat .px{font-size:6.5pt;color:var(--mute);display:block;margin-bottom:2mm}
+.doc .stat b{font:800 19pt/1 SSMont;display:block}.doc .stat b small{font-size:11pt}
+.doc .stat em{font-style:normal;font-weight:700;font-size:9pt}
+.doc .bom{color:var(--green)}.doc .ruim{color:var(--red)}.doc .neutro{color:var(--mute)}
+.doc .chart{padding:4mm 4mm 2mm;break-inside:avoid}
+.doc table.mt{width:100%;border-collapse:collapse;font-size:9.5pt;margin-top:2mm}
+.doc .mt th{font:400 6.5pt SSPixel;color:#fff;background:var(--navy);text-align:right;padding:2mm 3mm}
+.doc .mt th:first-child,.doc .mt td:first-child{text-align:left}
+.doc .mt td{padding:1.8mm 3mm;text-align:right;border-bottom:1px solid var(--line)}
+.doc .mt td.now{background:#E6F6FF;font-weight:700}
+.doc .meals{display:flex;flex-direction:column;gap:5mm}
+.doc .meal{break-inside:avoid}
+.doc .meal .hd{background:var(--navy);color:#fff;display:flex;align-items:center;gap:4mm;padding:2.4mm 4mm}
+.doc .meal .hd .px{font-size:9pt;color:var(--yellow)}
+.doc .meal .hd b{font:700 11pt SSMont}
+.doc .meal .hd small{margin-left:auto;font-size:8.5pt;color:#C9D6EA}
+.doc .opts{display:grid;grid-template-columns:repeat(var(--n,1),1fr)}
+.doc .opt{padding:3mm 4mm}
+.doc .opt+.opt{border-left:2px dashed var(--line)}
+.doc .opt .ol{font:400 6.5pt SSPixel;color:var(--blue);margin-bottom:2mm}
+.doc .it{display:flex;gap:2.5mm;padding:1.3mm 0;align-items:baseline}
+.doc .it::before{content:"";width:1.6mm;height:1.6mm;background:var(--cyan);flex:0 0 auto;transform:translateY(-.4mm)}
+.doc .it .g{color:var(--mute);font-size:8.5pt;margin-left:auto;white-space:nowrap}
+.doc .sub{margin:0 0 1.2mm 4mm;font-size:8.5pt;color:var(--mute)}
+.doc .sub b{color:var(--navy);font-weight:600}
+.doc .obs{background:#FFF8D6;border-top:2px solid var(--yellow);padding:2mm 4mm;font-size:9pt;white-space:pre-wrap}
+.doc table.ck{width:100%;border-collapse:separate;border-spacing:0}
+.doc .ck th{font:400 7pt SSPixel;color:#fff;background:var(--navy);padding:3mm 2mm;text-align:center}
+.doc .ck th:first-child{text-align:left;padding-left:4mm}
+.doc .ck td{border-bottom:1px dashed var(--line);padding:3mm 2mm;text-align:center}
+.doc .ck td:first-child{text-align:left;padding-left:4mm;font-weight:600}
+.doc .ck td:first-child small{display:block;font:400 6.5pt SSPixel;color:var(--blue);margin-bottom:1mm}
+.doc .ck tr.meta td{background:var(--tint)}
+.doc .linhas{height:60mm;background:repeating-linear-gradient(#fff 0 9mm,var(--line) 9mm calc(9mm + 1px))}
+.doc .sig{display:flex;justify-content:space-between;align-items:center;gap:6mm;padding:4mm 5mm;break-inside:avoid}
+.doc .sig b{font:800 12pt SSMont;display:block}
+.doc .sig img{width:26mm;image-rendering:pixelated}
+.doc .vazio{color:var(--mute);font-style:italic;padding:3mm 4mm}
+.doc .rod{display:none}
+
+/* Tema retrofuturista (aprovado 16/12/2026): repartição dos anos 70 + monitor CRT âmbar. Sobrepõe a base acima. */
+@font-face{font-family:RFTitulo;src:url(../fonts/Oswald.woff2) format('woff2');font-weight:200 700}
+@font-face{font-family:RFMaq;src:url(../fonts/CourierPrime-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:RFMaq;src:url(../fonts/CourierPrime-700.woff2) format('woff2');font-weight:700}
+@font-face{font-family:RFMaq;src:url(../fonts/CourierPrime-400i.woff2) format('woff2');font-weight:400;font-style:italic}
+@font-face{font-family:RFCrt;src:url(../fonts/VT323.woff2) format('woff2')}
+
+.doc{--papel:#F1E6CC;--papel2:#E7D8B6;--tinta:#33261A;--marrom:#5A3B22;--marrom2:#3A271A;--mostarda:#D49A1F;--laranja:#C2551C;--oliva:#6E6A2C;--ambar:#FFB33A;--crt:#1C150D;--linha:#C9B58E;--mute:#7A6448;--carimbo:#B5371B;
+  --navy:var(--tinta);--blue:var(--laranja);--blue2:var(--marrom);--cyan:var(--mostarda);--yellow:var(--mostarda);--green:#4F6B1E;--red:var(--carimbo);--line:var(--linha);--tint:var(--papel2);
+  background:var(--papel);color:var(--tinta);font:400 10pt/1.45 RFMaq,"Courier New",monospace;
+  background-image:radial-gradient(rgba(90,59,34,.06) 1px,transparent 1.2px),radial-gradient(rgba(90,59,34,.04) 1px,transparent 1.2px);background-size:3.1mm 2.9mm,1.7mm 2.3mm;background-position:0 0,1mm 1.3mm}
+.doc .px{font-family:RFTitulo,sans-serif;letter-spacing:.08em;font-weight:500}
+
+/* ---------- monitor CRT (reutilizável) ---------- */
+.doc .crt{background:var(--crt);color:var(--ambar);font-family:RFCrt,monospace;border-radius:3.5mm/4.5mm;position:relative;overflow:hidden;
+  box-shadow:inset 0 0 0 .6mm #000,inset 0 0 6mm rgba(0,0,0,.9),0 0 0 1.6mm #6F5F3C,0 0 0 2.2mm var(--marrom2);text-shadow:0 0 1.2mm rgba(255,170,40,.75)}
+.doc .crt::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 .35mm,transparent .35mm .7mm),radial-gradient(ellipse at 35% 25%,rgba(255,220,160,.10),transparent 60%)}
+
+/* ---------- cabeçalho = console ---------- */
+.doc .top{background:linear-gradient(180deg,#6B4A2C,#4A3220);padding:6mm 12mm 6mm;gap:6mm;border-bottom:1.5mm solid var(--mostarda)}
+.doc .top::before{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.10) 0 .4mm,transparent .4mm 2.2mm);opacity:1}
+.doc .marca{gap:4mm}
+.doc .marca .ic{width:24mm;height:24mm;display:grid;place-items:center;padding:2mm}
+.doc .marca .ic img{width:19mm;filter:sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.05);position:relative;z-index:1}
+.doc .marca .w{font:600 15pt/1.05 RFTitulo;letter-spacing:.14em;color:#F6E7C4}
+.doc .marca .w small{font:400 7.5pt RFMaq;letter-spacing:.06em;color:var(--mostarda);margin-top:2mm}
+.doc .marca .w em{display:block;font:400 7pt RFMaq;font-style:normal;color:#E8D3A6;margin-top:1.5mm;letter-spacing:.04em}
+.doc .top .who{background:var(--crt);padding:3.5mm 5mm 3mm;min-width:72mm;text-align:left}
+.doc .top .who b{font:400 22pt/1 RFCrt;color:var(--ambar);letter-spacing:.02em}
+.doc .top .who b::before{content:"PACIENTE ▸ ";font-size:11pt;opacity:.75}
+.doc .top .who span{font:400 13pt/1.15 RFCrt;color:#E8A030;margin-top:1mm}
+.doc .top .who span::after{content:"█";margin-left:1mm;opacity:.85}
+.doc .pixbar{height:2.2mm;background:repeating-linear-gradient(90deg,var(--mostarda) 0 18mm,var(--laranja) 18mm 26mm,var(--marrom) 26mm 30mm)}
+
+/* placar → painel de leitura */
+.doc .hud{background:var(--papel2);color:var(--tinta);padding:4mm 12mm 4.5mm;font:400 8pt RFTitulo;border-bottom:.5mm solid var(--marrom);gap:5mm;grid-template-columns:1.15fr 1.1fr .9fr}
+.doc .hud>div{background:var(--crt);border-radius:2mm;padding:2.4mm 3.5mm 2.6mm;box-shadow:0 0 0 1mm #6F5F3C,0 0 0 1.4mm var(--marrom2);position:relative;overflow:hidden}
+.doc .hud>div::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 .35mm,transparent .35mm .7mm)}
+.doc .hud .l{color:#C9A56B;letter-spacing:.16em;font:500 6.5pt RFTitulo;margin-bottom:.6mm}
+.doc .hud .v,.doc .hud .v.y{font:400 17pt/1 RFCrt;color:var(--ambar);text-shadow:0 0 1.2mm rgba(255,170,40,.7)}
+.doc .hud .seg{gap:2mm;margin-top:1.4mm;position:absolute;right:3.5mm;top:3mm}
+.doc .hud .seg i{width:3.4mm;height:3.4mm;border-radius:50%;background:#3A2C1C;border:.4mm solid #000}
+.doc .hud .seg i.on{background:var(--oliva);border-color:#000;box-shadow:0 0 1mm #9C9A40}
+.doc .hud .seg i.cur{background:var(--ambar);border-color:#000;box-shadow:0 0 1.6mm var(--ambar)}
+
+/* faixa das páginas seguintes */
+.doc .mini{background:linear-gradient(180deg,#6B4A2C,#4A3220);padding:3.5mm 12mm;border-bottom:1.2mm solid var(--mostarda)}
+.doc .mini img{width:10mm;filter:sepia(1) saturate(4) hue-rotate(-12deg)}
+.doc .mini .px{font:600 12pt RFTitulo;letter-spacing:.16em;color:#F6E7C4}
+.doc .mini .who{font:400 9pt RFMaq;color:#E8D3A6}.doc .mini .who b{font:700 9pt RFMaq;color:var(--ambar)}
+
+.doc .corpo{padding:6mm 12mm 0;gap:5.5mm}
+
+/* ---------- títulos de seção = cabeçalho de formulário ---------- */
+.doc h2{font:600 12pt RFTitulo;letter-spacing:.12em;color:var(--tinta);margin:0 0 3mm;padding-bottom:1.6mm;border-bottom:.6mm solid var(--tinta);gap:2.5mm}
+.doc h2::after{display:none!important}
+.doc h2 i{width:auto;height:auto;border:0;background:var(--mostarda);color:var(--tinta);font:600 8pt/1 RFTitulo;font-style:normal;padding:1mm 1.6mm;box-shadow:none;margin:0;letter-spacing:.08em}
+.doc{counter-reset:sec}
+.doc h2 i::before{counter-increment:sec;content:"SEÇ. " counter(sec,decimal-leading-zero)}
+.doc h2 small{font:italic 400 8.5pt RFMaq;color:var(--mute);letter-spacing:0}
+
+/* ---------- cartões = fichas datilografadas com grampo ---------- */
+.doc .card{background:#FBF4E2;border:.45mm solid var(--marrom);box-shadow:1.2mm 1.2mm 0 rgba(58,39,26,.25);margin:0;position:relative}
+.doc .card.grampo::before{content:"";position:absolute;top:-1.6mm;left:7mm;width:13mm;height:2.2mm;border:.55mm solid #8E8A82;border-bottom:0;border-radius:.8mm .8mm 0 0;background:linear-gradient(180deg,#D8D4CC,#A8A49C);box-shadow:0 .3mm 0 rgba(0,0,0,.25);z-index:2}
+
+/* diretrizes (missões) */
+.doc .mis li{border-top:.3mm dashed var(--linha);font:400 10.5pt RFMaq;padding:3mm 4mm}
+.doc .mis .n{font:600 8pt RFTitulo;color:var(--laranja);letter-spacing:.08em;width:11mm}
+.doc .box{width:5mm;height:5mm;border:.5mm solid var(--tinta);background:#FFFBEF;box-shadow:none;margin:0;border-radius:.4mm}
+
+/* relatório do período (destaques) */
+.doc .dest{gap:3.5mm}
+.doc .dest div{background:#FBF4E2;border:.45mm solid var(--marrom);box-shadow:none;margin:0;padding:3mm 4mm;font:400 9.5pt RFMaq;position:relative}
+.doc .dest div::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1.6mm;background:var(--mostarda)}
+.doc .dest div.Negativo::before{background:var(--laranja)}
+.doc .dest div b{font:600 8pt RFTitulo;letter-spacing:.12em;color:var(--oliva);margin-bottom:1mm}
+.doc .dest div.Negativo b{color:var(--laranja)}
+
+/* evolução: leituras em CRT */
+.doc .stats{gap:5mm}
+.doc .stat.card{background:var(--crt);border:0;border-radius:3mm/4mm;box-shadow:inset 0 0 5mm rgba(0,0,0,.9),0 0 0 1.4mm #6F5F3C,0 0 0 2mm var(--marrom2);margin:2mm;overflow:hidden;padding:3mm 4mm}
+.doc .stat.card::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 .35mm,transparent .35mm .7mm)}
+.doc .stat .px{font:500 6.5pt RFTitulo;letter-spacing:.16em;color:#C9A56B;margin-bottom:1mm}
+.doc .stat b{font:400 26pt/1 RFCrt;color:var(--ambar);text-shadow:0 0 1.4mm rgba(255,170,40,.7);letter-spacing:0}
+.doc .stat b small{font-size:13pt}
+.doc .stat em{font:400 12pt RFCrt;display:block;margin-top:.6mm}
+.doc .stat em.bom{color:#B7C85A}.doc .stat em.ruim{color:#FF7A45}.doc .stat em.neutro{color:#C9A56B}
+.doc .chart.card{background:#FBF4E2;padding:4mm}
+.doc .chart .tela{background:var(--crt);border-radius:3mm/4mm;padding:2mm 3mm;position:relative;overflow:hidden;box-shadow:inset 0 0 6mm rgba(0,0,0,.9),0 0 0 1.2mm #6F5F3C}
+.doc .chart .tela::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 .35mm,transparent .35mm .7mm)}
+.doc .chart svg{font-family:RFCrt;display:block}
+.doc .chart svg line{stroke:#4A3820}
+.doc .chart svg text{fill:#D9A24A;font-family:RFCrt;font-size:12px}
+.doc .chart svg path{stroke:var(--ambar);stroke-width:3;filter:drop-shadow(0 0 3px rgba(255,170,40,.8))}
+.doc .chart svg rect{fill:var(--crt);stroke:var(--ambar);stroke-width:2.5}
+.doc .chart svg rect:last-of-type{fill:var(--ambar)}
+.doc table.mt{font:400 9.5pt RFMaq;margin-top:4mm}
+.doc .mt th{font:500 7.5pt RFTitulo;letter-spacing:.12em;background:var(--marrom);color:#F6E7C4}
+.doc .mt td{border-bottom:.3mm dashed var(--linha)}
+.doc .mt td.now{background:#F3DFA6;font-weight:700}
+
+/* ---------- plano = linha do tempo ---------- */
+.doc h2.plnome{font-size:12pt}
+.doc .meals{position:relative;padding-left:19mm;gap:5.5mm}
+.doc .meals::before{content:"";position:absolute;left:7.2mm;top:3mm;bottom:3mm;width:.8mm;background:repeating-linear-gradient(180deg,var(--marrom) 0 3mm,transparent 3mm 4.5mm)}
+.doc .meal.card{border:.45mm solid var(--marrom);box-shadow:1.2mm 1.2mm 0 rgba(58,39,26,.25);margin:0;background:#FBF4E2}
+.doc .meal .hd{background:var(--papel2);color:var(--tinta);border-bottom:.45mm solid var(--marrom);padding:2.2mm 4mm 2.2mm 3mm}
+.doc .meal .hd .px{position:absolute;left:-19mm;top:.6mm;width:15mm;text-align:center;font:400 15pt/1 RFCrt;letter-spacing:0;color:var(--ambar);background:var(--crt);padding:1.6mm 0 1.2mm;border-radius:1.6mm;box-shadow:0 0 0 .8mm #6F5F3C,0 0 0 1.2mm var(--marrom2);text-shadow:0 0 1mm rgba(255,170,40,.8)}
+.doc .meal .hd b{font:600 12pt RFTitulo;letter-spacing:.1em;text-transform:uppercase}
+.doc .meal .hd small{font:italic 400 8.5pt RFMaq;color:var(--mute)}
+.doc .meal .hd .reg{font:400 7.5pt RFMaq;color:var(--mute);margin-left:auto}
+.doc .meal .hd small+.reg{margin-left:3mm}
+.doc .opt{padding:3mm 4mm}
+.doc .opt+.opt{border-left:.4mm dashed var(--linha)}
+.doc .opt .ol{font:600 7.5pt RFTitulo;letter-spacing:.14em;color:var(--laranja);margin-bottom:1.6mm;border-bottom:.3mm solid var(--linha);padding-bottom:1mm}
+.doc .it{font:400 9.5pt/1.35 RFMaq}
+.doc .it b{font-weight:700}
+.doc .it::before{width:1.6mm;height:1.6mm;background:none;border:.45mm solid var(--marrom);border-radius:50%;box-shadow:none}
+.doc .it .g{font:400 8.5pt RFCrt;font-size:11pt;color:var(--marrom)}
+.doc .sub{font:italic 400 8.5pt RFMaq;color:var(--mute)}
+.doc .sub b{color:var(--tinta);font-style:normal}
+.doc .obs{background:#F3E2B3;border-top:.45mm dashed var(--marrom);box-shadow:none;font:400 8.8pt RFMaq}
+.doc .obs::before{content:"NOTA ▸ ";font:600 7.5pt RFTitulo;letter-spacing:.12em;color:var(--laranja)}
+.doc .obs.veg{background:#E5E2BE}
+.doc .obs.veg::before{content:"ANEXO A ▸ ";color:var(--oliva)}
+.doc .vegs.card{padding:4mm}
+.doc .vegs .vg{font:400 9pt RFMaq}
+.doc .vegs .vg b{font:600 8pt RFTitulo;letter-spacing:.12em;color:var(--oliva)}
+
+/* ---------- registro da semana ---------- */
+.doc .lead{font:italic 400 10pt RFMaq;color:var(--mute)}
+.doc .ck th{font:500 8pt RFTitulo;letter-spacing:.14em;background:var(--marrom);color:#F6E7C4}
+.doc .ck td{border-bottom:.3mm dashed var(--linha)}
+.doc .ck td:first-child{font:700 9.5pt RFMaq}
+.doc .ck td:first-child small{font:400 11pt RFCrt;color:var(--laranja);letter-spacing:0}
+.doc .ck tr.meta td{background:#F3E8C9}
+.doc .sig.card{padding:5mm 6mm;overflow:visible}
+.doc .sig b{font:600 14pt RFTitulo;letter-spacing:.08em}
+.doc .sig .px{font:500 7pt RFTitulo!important;letter-spacing:.16em;color:var(--mute)!important}
+.doc .sig>div>span:last-child{font:400 9pt RFMaq!important}
+.doc .sig .linha-ass{border-top:.4mm solid var(--tinta);width:62mm;margin-top:9mm;padding-top:1mm;font:400 7.5pt RFMaq;color:var(--mute)}
+.doc .sig img{display:none}
+
+/* ---------- carimbos ---------- */
+.doc .carimbo{display:inline-block;font:700 13pt/1 RFTitulo;letter-spacing:.18em;color:var(--carimbo);border:.8mm solid var(--carimbo);padding:1.6mm 3mm 1.2mm;border-radius:1.2mm;transform:rotate(-8deg);opacity:.82;
+  -webkit-mask-image:radial-gradient(rgba(0,0,0,.6) 1px,#000 1.4px);-webkit-mask-size:1.6mm 1.4mm;mix-blend-mode:multiply;box-shadow:inset 0 0 0 .5mm rgba(181,55,27,.0)}
+.doc .carimbo small{display:block;font:500 6.5pt RFTitulo;letter-spacing:.14em;margin-top:.8mm;text-align:center}
+.doc .carimbo.capa{position:absolute;right:6mm;top:11mm;z-index:5;transform:rotate(-8deg)}
+.doc section.comcarimbo{position:relative}
+.doc .carimbo.ass{position:absolute;right:8mm;top:50%;transform:translateY(-50%) rotate(-7deg);font-size:11pt}
+.doc .pg{position:relative}
+
+/* ficha de protocolo */
+.doc .protocolo{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;border:.45mm solid var(--marrom);background:#FBF4E2;font:400 9pt RFMaq}
+.doc .protocolo div{padding:1.6mm 3mm;border-left:.3mm solid var(--linha)}
+.doc .protocolo div:first-child{border-left:0}
+.doc .protocolo span{display:block;font:500 6.5pt RFTitulo;letter-spacing:.16em;color:var(--mute)}
+.doc .protocolo b{font-weight:700}
+
+.doc .gameover{font:500 8pt RFTitulo;letter-spacing:.16em;color:var(--marrom);border-top:.6mm double var(--marrom);padding-top:2.5mm}
+.doc .gameover .blink{color:var(--laranja)}
+
+
+/* ajuste de altura: gráfico + tabela lado a lado */
+.doc .chart.card{display:grid;grid-template-columns:1.25fr 1fr;gap:4mm;align-items:center;padding:3.5mm}
+.doc .chart .tela svg{height:auto}
+.doc .chart svg text{font-size:15px}
+.doc table.mt{margin-top:0;font-size:8.5pt}
+.doc .mt th{padding:1.6mm 1.6mm}.doc .mt td{padding:1.4mm 1.6mm;white-space:nowrap}.doc .mt td:first-child{white-space:normal}
+.doc .stats{margin-bottom:-1mm}
+.doc .hud{display:grid}
+.doc .hud .l{display:block}
+.doc .hud .seg{display:flex}
+.doc .dest div b{display:block}
+.doc .gameover{display:flex;justify-content:space-between;align-items:center;padding:2.5mm 1mm 0}
+.doc .rodape{display:none}
+/* gráfico de peso (svg do pdf.js) dentro do monitor */
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#F1E6CC!important;padding:0!important;margin:0!important}
+  body>*:not(.app),.app>*:not(.body),.body>*:not(.doc),.naoimprime{display:none!important}
+  .app,.app.win,.body{border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;max-width:none!important;background:transparent!important;display:block!important;border-radius:0!important;overflow:visible!important}
+  .app>.bar::after{display:none}
+  .doc{width:auto;box-shadow:none;margin:0;background-color:transparent}
+  .doc .pg{padding-bottom:0}
+  .doc .pg+.pg{border-top:0;break-before:page}
+  .doc .corpo{padding-top:7mm;padding-bottom:17mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .doc .rodape{display:flex;justify-content:space-between;position:fixed;left:12mm;right:12mm;bottom:6mm;font:500 7pt RFTitulo,sans-serif;letter-spacing:.12em;color:#5A3B22;border-top:.3mm solid #C9B58E;padding-top:1.5mm}
+}

@@ -1,0 +1,735 @@
+{
+"aviso": "Medidas aproximadas, ponto de partida. Corrija e acrescente as suas no app.",
+"medidas": {
+"taco:3": [
+[
+"colher de sopa",
+25
+],
+[
+"colher de servir",
+45
+],
+[
+"escumadeira",
+90
+]
+],
+"taco:1": [
+[
+"colher de sopa",
+25
+],
+[
+"colher de servir",
+45
+],
+[
+"escumadeira",
+90
+]
+],
+"taco:7": [
+[
+"colher de sopa",
+15
+],
+[
+"colher de sobremesa",
+10
+]
+],
+"taco:13": [
+[
+"unidade",
+6
+]
+],
+"taco:48": [
+[
+"fatia",
+25
+]
+],
+"taco:52": [
+[
+"fatia",
+25
+]
+],
+"taco:53": [
+[
+"unidade",
+50
+]
+],
+"taco:63": [
+[
+"unidade",
+10
+]
+],
+"taco:70": [
+[
+"colher de servir",
+40
+]
+],
+"taco:88": [
+[
+"colher de servir",
+50
+],
+[
+"unidade pequena",
+100
+]
+],
+"taco:91": [
+[
+"colher de servir",
+50
+],
+[
+"unidade média",
+130
+]
+],
+"taco:97": [
+[
+"colher de sopa",
+15
+],
+[
+"colher de servir",
+40
+]
+],
+"taco:100": [
+[
+"colher de servir",
+30
+],
+[
+"ramo",
+25
+]
+],
+"taco:109": [
+[
+"colher de servir",
+40
+]
+],
+"taco:110": [
+[
+"colher de sopa ralada",
+12
+]
+],
+"taco:112": [
+[
+"colher de servir",
+40
+]
+],
+"taco:116": [
+[
+"colher de servir",
+20
+]
+],
+"taco:78": [
+[
+"folha média",
+10
+],
+[
+"prato de sobremesa",
+40
+]
+],
+"taco:157": [
+[
+"fatia",
+15
+],
+[
+"unidade média",
+100
+]
+],
+"taco:122": [
+[
+"colher de sopa",
+16
+]
+],
+"taco:124": [
+[
+"colher de sopa",
+15
+]
+],
+"taco:129": [
+[
+"pedaço médio",
+50
+],
+[
+"colher de servir",
+50
+]
+],
+"taco:140": [
+[
+"unidade pequena",
+20
+],
+[
+"unidade média",
+40
+]
+],
+"taco:163": [
+[
+"colher de sopa",
+45
+]
+],
+"taco:164": [
+[
+"fatia média",
+75
+]
+],
+"taco:182": [
+[
+"unidade média",
+70
+]
+],
+"taco:179": [
+[
+"unidade média",
+90
+]
+],
+"taco:178": [
+[
+"unidade média",
+65
+]
+],
+"taco:200": [
+[
+"unidade média",
+170
+]
+],
+"taco:207": [
+[
+"unidade",
+75
+]
+],
+"taco:214": [
+[
+"unidade média",
+180
+]
+],
+"taco:215": [
+[
+"copo americano",
+165
+],
+[
+"copo duplo",
+240
+]
+],
+"taco:222": [
+[
+"unidade média",
+130
+]
+],
+"taco:221": [
+[
+"unidade média",
+130
+]
+],
+"taco:225": [
+[
+"fatia média",
+170
+]
+],
+"taco:226": [
+[
+"fatia média",
+170
+],
+[
+"unidade",
+310
+]
+],
+"taco:229": [
+[
+"unidade média",
+300
+],
+[
+"fatia",
+80
+]
+],
+"taco:231": [
+[
+"unidade média",
+300
+]
+],
+"taco:235": [
+[
+"fatia média",
+200
+]
+],
+"taco:236": [
+[
+"fatia média",
+90
+]
+],
+"taco:239": [
+[
+"unidade",
+12
+],
+[
+"xícara",
+150
+]
+],
+"taco:242": [
+[
+"unidade média",
+130
+]
+],
+"taco:256": [
+[
+"cacho pequeno",
+100
+],
+[
+"unidade",
+8
+]
+],
+"taco:260": [
+[
+"colher de chá",
+4
+],
+[
+"colher de sopa",
+8
+]
+],
+"taco:261": [
+[
+"ponta de faca",
+5
+],
+[
+"colher de chá",
+4
+]
+],
+"taco:277": [
+[
+"colher de sopa",
+20
+],
+[
+"lata drenada",
+120
+]
+],
+"taco:319": [
+[
+"unidade",
+30
+]
+],
+"taco:302": [
+[
+"filé médio",
+100
+]
+],
+"taco:301": [
+[
+"filé médio",
+100
+]
+],
+"taco:376": [
+[
+"colher de sopa",
+25
+],
+[
+"bife médio",
+100
+]
+],
+"taco:377": [
+[
+"colher de sopa",
+25
+],
+[
+"bife médio",
+100
+]
+],
+"taco:410": [
+[
+"filé médio",
+100
+],
+[
+"colher de sopa desfiado",
+25
+]
+],
+"taco:409": [
+[
+"filé médio",
+100
+]
+],
+"taco:408": [
+[
+"colher de sopa desfiado",
+25
+],
+[
+"filé médio",
+100
+]
+],
+"taco:433": [
+[
+"bife médio",
+100
+]
+],
+"taco:432": [
+[
+"fatia",
+60
+]
+],
+"taco:439": [
+[
+"fatia",
+15
+]
+],
+"taco:448": [
+[
+"pote",
+170
+],
+[
+"copo",
+200
+]
+],
+"taco:449": [
+[
+"pote",
+170
+],
+[
+"copo",
+200
+]
+],
+"taco:457": [
+[
+"copo americano",
+190
+],
+[
+"xícara",
+240
+],
+[
+"colher de sopa",
+15
+]
+],
+"taco:458": [
+[
+"copo americano",
+190
+],
+[
+"xícara",
+240
+]
+],
+"taco:456": [
+[
+"colher de sopa",
+8
+]
+],
+"taco:461": [
+[
+"fatia média",
+30
+]
+],
+"taco:463": [
+[
+"fatia",
+15
+]
+],
+"taco:464": [
+[
+"colher de sopa",
+10
+]
+],
+"taco:467": [
+[
+"fatia",
+15
+]
+],
+"taco:469": [
+[
+"fatia",
+30
+],
+[
+"colher de sopa",
+20
+]
+],
+"taco:471": [
+[
+"xícara de café",
+50
+],
+[
+"xícara de chá",
+200
+]
+],
+"taco:485": [
+[
+"unidade",
+10
+]
+],
+"taco:486": [
+[
+"unidade",
+30
+]
+],
+"taco:488": [
+[
+"unidade",
+50
+]
+],
+"taco:489": [
+[
+"unidade",
+50
+]
+],
+"taco:490": [
+[
+"unidade",
+50
+]
+],
+"taco:492": [
+[
+"colher de chá",
+5
+],
+[
+"colher de sopa",
+12
+]
+],
+"taco:494": [
+[
+"colher de chá",
+5
+],
+[
+"colher de sopa",
+12
+]
+],
+"taco:507": [
+[
+"colher de chá",
+7
+],
+[
+"colher de sopa",
+20
+]
+],
+"taco:533": [
+[
+"colher de sopa",
+25
+],
+[
+"fatia",
+80
+]
+],
+"taco:551": [
+[
+"unidade",
+70
+]
+],
+"taco:557": [
+[
+"colher de sopa",
+17
+]
+],
+"taco:558": [
+[
+"colher de sopa",
+17
+],
+[
+"punhado",
+30
+]
+],
+"taco:561": [
+[
+"concha pequena",
+60
+],
+[
+"concha média",
+86
+],
+[
+"concha cheia",
+140
+]
+],
+"taco:567": [
+[
+"concha pequena",
+60
+],
+[
+"concha média",
+86
+],
+[
+"concha cheia",
+140
+]
+],
+"taco:575": [
+[
+"colher de sopa",
+20
+]
+],
+"taco:577": [
+[
+"concha média",
+86
+],
+[
+"colher de sopa",
+18
+]
+],
+"taco:584": [
+[
+"fatia",
+30
+]
+],
+"taco:587": [
+[
+"unidade",
+1.2
+]
+],
+"taco:588": [
+[
+"unidade",
+2.5
+]
+],
+"taco:589": [
+[
+"unidade",
+4
+]
+],
+"taco:594": [
+[
+"colher de sopa",
+10
+],
+[
+"colher de chá",
+4
+]
+],
+"taco:61": [
+[
+"xícara",
+10
+],
+[
+"saco de micro-ondas",
+100
+]
+],
+"taco:5": [
+[
+"colher de sopa",
+25
+],
+[
+"colher de servir",
+45
+],
+[
+"escumadeira",
+90
+]
+]
+}
+}
