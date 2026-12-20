@@ -2,145 +2,73 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>João Miranda | Nutricionista</title>
   <meta name="description" content="Nutrição para a Vida Real. Descomplicando sua alimentação para uma rotina com mais energia." />
-  <meta name="theme-color" content="#4A3220" />
-  <link rel="icon" href="consultorio/img/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#0A1628" />
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml" />
   <meta property="og:title" content="João Miranda | Nutricionista" />
   <meta property="og:description" content="Nutrição para a Vida Real. Descomplicando sua alimentação para uma rotina com mais energia." />
   <meta property="og:type" content="website" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  
-  <style>
-    @font-face{font-family:T;src:url(consultorio/fonts/Oswald.woff2) format('woff2');font-weight:200 700;font-display:swap}
-    @font-face{font-family:M;src:url(consultorio/fonts/CourierPrime-400.woff2) format('woff2');font-weight:400;font-display:swap}
-    @font-face{font-family:M;src:url(consultorio/fonts/CourierPrime-700.woff2) format('woff2');font-weight:700;font-display:swap}
-    @font-face{font-family:C;src:url(consultorio/fonts/VT323.woff2) format('woff2');font-display:swap}
-    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-    :root{--papel:#F1E6CC;--ficha:#FBF4E2;--tinta:#33261A;--marrom:#5A3B22;--marrom2:#3A271A;--mostarda:#D49A1F;--laranja:#C2551C;--ambar:#FFB33A;--crt:#1C150D;--moldura:#6F5F3C;--linha:#C9B58E;--q:#7A6448}
-    html{background:#2A1D13}
-    body{min-height:100dvh;color:var(--tinta);font-family:M,'Courier New',monospace;display:flex;justify-content:center;padding:18px 12px 34px;
-      background:repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 2px,transparent 2px 46px),linear-gradient(180deg,#4A3220,#2A1D13 75%)}
-    .doc{width:100%;max-width:400px;background:var(--papel);border:3px solid var(--marrom2);border-radius:6px;overflow:hidden;
-      box-shadow:0 0 0 5px #6B4A2C,0 0 0 7px var(--marrom2),0 18px 40px rgba(0,0,0,.55);
-      background-image:radial-gradient(rgba(90,59,34,.07) 1px,transparent 1.2px);background-size:12px 11px}
-    /* console de madeira */
-    .console{position:relative;background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 3px,transparent 3px 22px),linear-gradient(180deg,#6B4A2C,#4A3220);padding:18px 16px 20px;border-bottom:5px solid var(--mostarda)}
-    .console::after{content:'';position:absolute;left:0;right:0;bottom:-11px;height:6px;background:repeating-linear-gradient(90deg,var(--mostarda) 0 90px,var(--laranja) 90px 130px,var(--marrom) 130px 150px)}
-    .row{display:flex;align-items:center;gap:14px}
-    .tv{flex:0 0 84px;height:70px;border-radius:12px;background:#8A7650;padding:6px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 3px 0 rgba(0,0,0,.35)}
-    .tv .scr{width:100%;height:100%;border-radius:9px;background:var(--crt);box-shadow:inset 0 0 12px #000;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-    .tv .scr::after,.crt::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px);pointer-events:none}
-    .tv img{width:56px;image-rendering:pixelated;filter:sepia(1) saturate(6) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 4px rgba(255,179,58,.6))}
-    .brand h1{font:600 26px/1 T,'Arial Narrow',sans-serif;letter-spacing:.14em;color:#F6E7C4}
-    .brand .d{margin-top:7px;font-size:10.5px;letter-spacing:.12em;color:var(--mostarda);text-transform:uppercase}
-    .brand .o{margin-top:3px;font-size:10.5px;letter-spacing:.08em;color:rgba(246,231,196,.7);text-transform:uppercase}
-    .crt{position:relative;margin-top:16px;background:var(--crt);border-radius:9px;padding:11px 14px 10px;box-shadow:inset 0 0 10px #000,0 0 0 4px var(--moldura),0 0 0 6px var(--marrom2);overflow:hidden;
-      font:400 21px/1.15 C,monospace;color:var(--ambar);text-shadow:0 0 6px rgba(255,179,58,.55)}
-    .crt .k{color:rgba(255,179,58,.6);font-size:17px}
-    .cur{display:inline-block;width:10px;height:18px;background:var(--ambar);vertical-align:-2px;margin-left:4px;animation:blink 1s steps(2,start) infinite}
-    .body{padding:28px 16px 18px}
-    /* ficha do responsável */
-    .resp{display:flex;gap:14px;align-items:center;background:var(--ficha);border:2px solid var(--marrom);border-radius:3px;box-shadow:3px 3px 0 rgba(42,29,19,.28);padding:12px;position:relative}
-    .resp::before{content:'';position:absolute;top:-8px;left:18px;width:54px;height:10px;border-radius:3px;background:linear-gradient(#cfcfcf,#9a9a9a)}
-    .resp img{width:78px;height:78px;object-fit:cover;border:2px solid var(--marrom);filter:sepia(.25) contrast(1.05)}
-    .resp .l{font:600 10px/1 T,sans-serif;letter-spacing:.12em;color:var(--q);text-transform:uppercase}
-    .resp .n{font:600 21px/1.05 T,sans-serif;letter-spacing:.04em;margin-top:4px;text-transform:uppercase}
-    .resp .c{font-size:12px;margin-top:4px}
-    .resp .p{font-size:12px;margin-top:3px;color:var(--laranja);font-weight:700}
-    .sec{display:flex;align-items:center;gap:10px;margin:30px 0 12px;padding-bottom:7px;border-bottom:2px solid var(--tinta)}
-    .sec b{background:var(--mostarda);color:var(--tinta);font:600 11px/1 T,sans-serif;letter-spacing:.08em;padding:5px 6px}
-    .sec span{font:600 16px/1 T,sans-serif;letter-spacing:.08em;text-transform:uppercase}
-    a{color:inherit;text-decoration:none}
-    .main{display:block;background:var(--crt);border-radius:10px;padding:16px 16px 14px;box-shadow:inset 0 0 12px #000,0 0 0 4px var(--moldura),0 0 0 6px var(--marrom2),4px 6px 0 6px rgba(42,29,19,.35);position:relative;overflow:hidden;transition:transform .12s}
-    .main::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px);pointer-events:none}
-    .main .k{font:400 17px/1 C,monospace;color:rgba(255,179,58,.65)}
-    .main .t{margin-top:6px;font:400 30px/1 C,monospace;color:var(--ambar);text-shadow:0 0 8px rgba(255,179,58,.6);display:flex;justify-content:space-between}
-    .main .s{margin-top:6px;font:400 18px/1.1 C,monospace;color:#FFD27A}
-    .main:hover{transform:translateY(-2px)}
-    .main:active{transform:translateY(2px)}
-    .list{display:flex;flex-direction:column;gap:10px}
-    .it{position:relative;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;border-radius:4px;
-      background:linear-gradient(180deg,#8A7650,#6F5F3C);border:2px solid var(--marrom2);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -3px 0 rgba(0,0,0,.25),0 3px 0 rgba(42,29,19,.4);transition:transform .12s,filter .12s}
-    .it:hover{transform:translateX(4px);filter:brightness(1.07)}
-    .it:active{transform:translateX(8px)}
-    .it .label{flex:1;display:flex;align-items:center;gap:10px;background:var(--ficha);border:2px solid #B8955B;border-radius:2px;padding:8px 10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 0 2px 4px rgba(58,39,26,.18)}
-    .it .code{font:600 12px/1 T,sans-serif;color:var(--laranja);letter-spacing:.06em;border-right:1.5px solid var(--linha);padding-right:10px}
-    .it .tx{flex:1;font-size:15px;font-weight:700;line-height:1.2}
-    .it .tx small{display:block;font-weight:400;font-size:12px;color:var(--q);margin-top:2px}
-    .it .pull{flex:0 0 34px;height:12px;border-radius:6px;background:linear-gradient(180deg,#F3D27A,#B8862A 60%,#7A5A18);box-shadow:0 2px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5)}
-    .it .lamp{position:absolute;left:-1px;top:50%}
-    .tagnew{font:600 10px/1 T,sans-serif;letter-spacing:.08em;background:var(--laranja);color:#FBF4E2;padding:3px 5px;margin-left:6px;vertical-align:2px}
-    .foot{display:flex;justify-content:space-between;margin-top:30px;padding-top:9px;border-top:1.5px solid var(--linha);font:600 10px/1.4 T,sans-serif;letter-spacing:.1em;color:var(--q);text-transform:uppercase}
-    @keyframes blink{to{visibility:hidden}}
-    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-  </style>
+  <link rel="stylesheet" href="css/oceano.css" />
 </head>
 <body>
-<main class="doc">
-
-  <header class="console">
-    <div class="row">
-      <div class="tv"><div class="scr"><img src="consultorio/img/favicon.svg" alt="" /></div></div>
-      <div class="brand">
-        <h1>SHARK SQUAD</h1>
-        <div class="d">Divisão de Nutrição</div>
-        <div class="o">Atendimento 100% online</div>
-      </div>
+  <header class="topo">
+    <div class="in">
+      <div class="marca"><img src="img/logo.svg" alt="" /><span class="nome"><b>SHARK SQUAD</b><small>Consultoria de nutrição online</small></span></div>
     </div>
-    <div class="crt"><span class="k">CONEXÃO ▸</span> estabelecida<span class="cur"></span></div>
   </header>
 
-  <div class="body">
-
-    <section class="resp">
-      <img src="img/joao.jpg" alt="João Miranda, nutricionista" width="78" height="78" />
-      <div>
-        <div class="l">Responsável</div>
-        <div class="n">João Miranda</div>
-        <div class="c">Nutricionista · CRN 22103660</div>
-        <div class="p">Já perdi 30 kg. Sei o caminho.</div>
+  <main class="pagina">
+    <section class="cartao">
+      <div class="perfil">
+        <img class="foto" src="img/joao.jpg" alt="João Miranda, nutricionista" width="68" height="68" />
+        <div class="quem">
+          <b>João Miranda</b>
+          <span>Nutricionista · CRN 22103660</span>
+          <span>Atendimento 100% online</span>
+        </div>
       </div>
+      <div class="selo"><small>Minha história</small><b>Já perdi 30 kg. Sei o caminho.</b></div>
     </section>
 
-    <div class="sec"><b>SEÇ. 01</b><span>Abrir processo</span></div>
-
-    <a class="main" href="acompanhamento.html">
-      <div class="k">CONSULTORIA ▸</div>
-      <div class="t"><span>SHARK SQUAD</span><span>▶</span></div>
-      <div class="s">Conexão · feedback semanal</div>
+    <a class="cta" href="acompanhamento.html">
+      <span class="tx"><small>Consultoria</small><b>Shark Squad</b><span>Conexão e feedback toda semana</span></span>
+      <span class="seta"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
 
-    <div class="list" style="margin-top:18px">
+    <div class="lista">
       <a class="it" href="https://wa.me/5521995289859" target="_blank" rel="noopener noreferrer">
-        <span class="label"><span class="code">D-01</span><span class="tx">Falar no WhatsApp<small>Dúvidas antes de começar</small></span></span><span class="pull"></span>
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg></span>
+        <span class="tx"><b>Falar no WhatsApp</b><span>Dúvidas antes de começar</span></span><span class="chev">›</span>
       </a>
     </div>
 
-    <div class="sec"><b>SEÇ. 02</b><span>Acesso expresso</span></div>
-    <div class="list">
+    <span class="lbl">Sem consulta</span>
+    <div class="lista">
       <a class="it" href="https://nutrijoaomiranda-maker.github.io/portal-formularios/venda-produto.html" target="_blank" rel="noopener noreferrer">
-        <span class="label"><span class="code">A-01</span><span class="tx">Shark Start<span class="tagnew">NOVO</span><small>Planejamento sem consulta</small></span></span><span class="pull"></span>
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>
+        <span class="tx"><b>Shark Start<span class="tag">NOVO</span></b><span>Plano alimentar sem consulta</span></span><span class="chev">›</span>
       </a>
     </div>
 
-    <div class="sec"><b>SEÇ. 03</b><span>Materiais liberados</span></div>
-    <div class="list">
+    <span class="lbl">Grátis</span>
+    <div class="lista">
       <a class="it" href="https://nutrijoaomiranda-maker.github.io/calculadora/" target="_blank" rel="noopener noreferrer">
-        <span class="label"><span class="code">M-01</span><span class="tx">Calculadora<small>Calorias e macros</small></span></span><span class="pull"></span>
+        <span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg></span>
+        <span class="tx"><b>Calculadora</b><span>Calorias e macros</span></span><span class="chev">›</span>
       </a>
       <a class="it" href="https://nutrijoaomiranda-maker.github.io/quiz-shark-squad/" target="_blank" rel="noopener noreferrer">
-        <span class="label"><span class="code">M-02</span><span class="tx">Shark Quest<small>Mini game</small></span></span><span class="pull"></span>
+        <span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="4"/><path d="M7 11v3M5.5 12.5h3M15.5 12h.01M18 13.5h.01"/></svg></span>
+        <span class="tx"><b>Shark Quest</b><span>Mini game: descubra seu perfil</span></span><span class="chev">›</span>
       </a>
       <a class="it" href="https://drive.google.com/file/d/17_lCNOHNwHqIRpbGMM0gDfAZ2w9OGn7b/view?usp=sharing" target="_blank" rel="noopener noreferrer">
-        <span class="label"><span class="code">M-03</span><span class="tx">Guia: comer na rua<small>PDF grátis</small></span></span><span class="pull"></span>
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+        <span class="tx"><b>Guia: comer na rua</b><span>PDF grátis</span></span><span class="chev">›</span>
       </a>
     </div>
 
-    <div class="foot"><span>Formulário SS-WEB/01 · Keep moving</span><span>© 2026</span></div>
-  </div>
-</main>
+    <footer class="rodape"><span>Shark Squad · Keep moving</span><span>© 2026</span></footer>
+  </main>
 </body>
 </html>

@@ -1,0 +1,72 @@
+/* Shark Squad · visual "Oceano claro" (o mesmo do consultório, 20/12/2026)
+   Azul-marinho, cartões brancos, azul de ação, logo em quadrado amarelo, fonte Plus Jakarta Sans. */
+@font-face{font-family:'Plus Jakarta Sans';src:url(../fonts/PlusJakartaSans.woff2) format('woff2');font-weight:400 800;font-display:swap}
+@font-face{font-family:'Press Start 2P';src:url(../fonts/PressStart2P-400.woff2) format('woff2');font-display:swap}
+:root{color-scheme:light;
+  --fundo:#EEF1F6;--cartao:#FFFFFF;--borda:#E3E7EE;--borda2:#D5DBE4;--suave:#F3F5F8;--suave2:#F8F9FB;
+  --marinho:#0A1628;--azul:#0066FF;--azul2:#0057D9;--azulclaro:#E8F0FF;--ciano:#00CFFF;--amarelo:#FFD700;--amareloclaro:#FFF6CC;
+  --texto:#111827;--cinza:#4B5563;--cinza2:#8EA0BA;--ok:#047857;
+  --ui:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;background:var(--fundo);color:var(--texto);font:15px/1.55 var(--ui);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+::selection{background:#CCE0FF}
+
+/* faixa azul-marinho do topo, igual ao menu do consultório */
+.topo{background:var(--marinho);color:#B8C4D6;padding:18px 20px 64px}
+.topo .in{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.marca{display:flex;align-items:center;gap:12px}
+.marca img{width:42px;height:42px;border-radius:12px;flex:none}
+.marca .nome{display:flex;flex-direction:column;gap:6px;line-height:1}
+.marca .nome b{font:400 10px/1.2 'Press Start 2P',monospace;color:#fff;letter-spacing:.02em}
+.marca .nome small{font:600 12px var(--ui);color:#B8C4D6}
+.topo .voltar{margin-left:auto;font:600 13px var(--ui);color:#B8C4D6;padding:8px 12px;border-radius:10px}
+.topo .voltar:hover{background:rgba(255,255,255,.08);color:#fff}
+
+/* coluna de conteúdo, que sobe por cima da faixa */
+.pagina{max-width:520px;margin:-48px auto 0;padding:0 14px 40px;display:flex;flex-direction:column;gap:14px}
+
+.cartao{background:var(--cartao);border:1px solid var(--borda);border-radius:20px;padding:18px}
+.lbl{display:block;font:700 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--cinza);margin:10px 4px -4px}
+h1,h2{margin:0;color:var(--texto);letter-spacing:-.01em}
+h1{font:800 26px/1.15 var(--ui)}
+h2{font:800 18px/1.25 var(--ui)}
+.q{color:var(--cinza);font-size:14px}
+
+/* cartão de quem atende (como o cabeçalho do paciente no consultório) */
+.perfil{display:flex;align-items:center;gap:14px}
+.perfil .foto{width:68px;height:68px;border-radius:50%;object-fit:cover;flex:none;border:3px solid var(--azulclaro)}
+.perfil .quem{flex:1;display:flex;flex-direction:column;gap:2px}
+.perfil .quem b{font:800 20px/1.2 var(--ui)}
+.perfil .quem span{color:var(--cinza);font-size:13px}
+.selo{display:inline-flex;flex-direction:column;gap:1px;padding:7px 12px;border-radius:12px;background:var(--amareloclaro);align-self:flex-start;margin-top:12px}
+.selo small{font:700 11px var(--ui);color:#6B5600}
+.selo b{font:800 15px var(--ui);color:var(--marinho)}
+
+/* botão principal */
+.cta{display:flex;align-items:center;gap:14px;background:var(--azul);color:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 10px 24px rgba(0,102,255,.25);transition:background .15s,transform .15s}
+.cta:hover{background:var(--azul2);transform:translateY(-1px)}
+.cta .tx{flex:1;display:flex;flex-direction:column;gap:2px}
+.cta .tx small{font:700 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.cta .tx b{font:800 19px/1.2 var(--ui)}
+.cta .tx span{font-size:13px;color:rgba(255,255,255,.85)}
+.cta .seta{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex:none}
+
+/* lista de links (linhas de cartão) */
+.lista{background:var(--cartao);border:1px solid var(--borda);border-radius:20px;overflow:hidden}
+.it{display:flex;align-items:center;gap:14px;padding:14px 16px;transition:background .12s}
+.it+.it{border-top:1px solid #EEF1F5}
+.it:hover{background:#F8FAFF}
+.ic{width:42px;height:42px;border-radius:12px;background:var(--azulclaro);color:var(--azul2);display:flex;align-items:center;justify-content:center;flex:none}
+.ic svg,.cta svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.it .tx{flex:1;display:flex;flex-direction:column;gap:1px}
+.it .tx b{font:700 15px/1.3 var(--ui)}
+.it .tx span{font-size:13px;color:var(--cinza)}
+.it .chev{color:var(--cinza2);font-size:20px;line-height:1}
+.tag{display:inline-block;font:800 10px/1 var(--ui);letter-spacing:.06em;background:var(--amarelo);color:var(--marinho);padding:4px 6px;border-radius:6px;margin-left:6px;vertical-align:2px}
+
+.rodape{display:flex;justify-content:space-between;gap:10px;padding:10px 6px 0;font-size:12px;color:var(--cinza2)}
+.rodape a:hover{color:var(--azul2)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
