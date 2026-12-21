@@ -139,6 +139,19 @@ nav button[aria-current=page]{color:var(--a)}
 .sh-foot{text-align:center;font-size:12px;color:var(--m);letter-spacing:.08em;padding-top:4px}
 body.printing nav,body.printing .noprint,body.printing .mini{display:none!important}
 body.printing .wrap{padding-bottom:20px}
+.sh-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px;color:var(--m)}
+.sh-wk b{display:block;margin:4px auto 0;width:30px;height:30px;border-radius:50%;line-height:30px;font-size:13px;background:rgba(255,255,255,.05);color:var(--m);font-weight:700}
+.sh-wk b.d{background:var(--a);color:var(--ao)}
+.sh-sec{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--m);text-transform:uppercase;margin-bottom:6px}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bars div{display:grid;grid-template-columns:86px 1fr 36px;align-items:center;gap:8px;font-size:13px}
+.bars i{display:block;height:8px;border-radius:99px;background:var(--a)}
+.bars s{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.06);text-decoration:none}
+.bars em{font-style:normal;color:var(--m);font-size:12px;text-align:right}
+.wnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.wnav b{font-size:15px}.wnav .btn{flex:none;min-width:52px}
+.wbtn{width:100%;margin-bottom:14px}
+.share.wkc{gap:11px}.wkc .sh-title{font-size:34px}.wkc .sh-b{padding-top:8px}.wkc .sh-b li{padding:2px 0}.wkc .bars{gap:5px}
 .hide{display:none!important}
 </style>
 </head>
@@ -509,8 +522,35 @@ function summary(){
   <div class="btns noprint"><button class="btn" id="print">Modo print</button><button class="btn pri" data-go="home">Voltar ao início</button></div>
   <p class="note c noprint">No modo print a tela fica só com o card. Tire o print e toque em qualquer lugar para sair.</p>`;
 }
+function wkRange(off){const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()-((n.getDay()+6)%7)+7*off);const e=new Date(m);e.setDate(m.getDate()+7);return[m,e]}
+function week(){
+  const off=S.wkOff||0,[m,e]=wkRange(off),hs=D.hist.filter(h=>h.ts>=m.getTime()&&h.ts<e.getTime()).sort((a,b)=>a.ts-b.ts);
+  const fim=new Date(e-864e5),f=(d,o)=>d.toLocaleDateString('pt-BR',o);
+  const rng=m.getMonth()===fim.getMonth()?`${m.getDate()} a ${f(fim,{day:'numeric',month:'long'})}`:`${f(m,{day:'numeric',month:'short'})} a ${f(fim,{day:'numeric',month:'short'})}`;
+  const dias=new Set(hs.map(h=>dayKey(h.ts))),mins=hs.reduce((s,h)=>s+(h.dur||0),0);
+  const ml={};hs.forEach(h=>{for(const g in h.ml||{})ml[g]=(ml[g]||0)+h.ml[g]});
+  const gs=MG.map(g=>[g[1],ml[g[0]]||0]).filter(g=>g[1]>.05).sort((a,b)=>b[1]-a[1]).slice(0,5),gmx=gs[0]?.[1]||1,gt=Object.values(ml).reduce((a,b)=>a+b,0)||1;
+  const best={};hs.forEach(h=>(h.blocks||[]).forEach(b=>(b.items||[]).forEach(x=>{const k=parseFloat(String(x.kg||'').replace(',','.'));if(k>0&&(!best[x.nome]||k>best[x.nome][0]))best[x.nome]=[k,x.reps]})));
+  const bl=Object.entries(best).sort((a,b)=>b[1][0]-a[1][0]).slice(0,4);
+  const wk=Array.from({length:7},(_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return d});
+  const lab=off===0?'Esta semana':off===-1?'Semana passada':rng;
+  return `<div class="wnav noprint"><button class="btn" data-wk="-1" aria-label="Semana anterior">‹</button><b>${lab}</b><button class="btn" data-wk="1" aria-label="Próxima semana"${off>=0?' disabled':''}>›</button></div>
+  <div class="share wkc" id="card">
+  <div class="sh-top"><div class="sh-logo">${SHARK}</div><div><div class="sh-brand">SHARK TREINO</div><div class="sh-date">Resumo da semana · ${rng}</div></div></div>
+  <div class="sh-title">${hs.length?(dias.size>=5?'Semana monstra':dias.size>=3?'Semana no ritmo':'Semana em movimento'):'Semana de descanso'}</div>
+  <div class="sh-wk">${wk.map(d=>`<div>${DIAS[d.getDay()]}<b class="${dias.has(dayKey(d))?'d':''}">${d.getDate()}</b></div>`).join('')}</div>
+  <div class="sh-st"><div><b>${hs.length}</b><span>${hs.length===1?'treino':'treinos'}</span></div><div><b>${mins}</b><span>minutos</span></div><div><b>${dias.size}<small style="font-size:16px;color:var(--m)">/7</small></b><span>dias</span></div></div>
+  ${gs.length?`<div class="sh-b"><div class="sh-sec">Músculos mais trabalhados</div><div class="bars">${gs.map(g=>`<div><span>${g[0]}</span><s><i style="width:${Math.max(8,Math.round(g[1]/gmx*100))}%"></i></s><em>${Math.round(g[1]/gt*100)}%</em></div>`).join('')}</div></div>`:''}
+  ${bl.length?`<div class="sh-b"><div class="sh-sec">Melhores cargas</div><ul>${bl.map(([n,v])=>`<li><span>${esc(n)}</span><em>${String(v[0]).replace('.',',')} kg${v[1]?' × '+esc(v[1]):''}</em></li>`).join('')}</ul></div>`:''}
+  ${hs.length?`<div class="sh-b"><div class="sh-sec">Treinos</div><ul>${hs.map(h=>`<li><span>${f(new Date(h.ts),{weekday:'short',day:'2-digit'}).replace('.','')} · ${esc(ESTN[h.est]||'Treino')}</span><em>${h.dur} min</em></li>`).join('')}</ul></div>`:'<p class="m c">Nenhum treino registrado nesta semana.</p>'}
+  <div class="sh-foot">sharksquad.com.br/treino</div>
+  </div>
+  <div class="btns noprint"><button class="btn" id="print">Modo print</button><button class="btn pri" data-go="hist">Histórico</button></div>
+  <p class="note c noprint">No modo print a tela fica só com o card. Tire o print e toque em qualquer lugar para sair.</p>`;
+}
 function hist(){
   return `<div class="hd"><div><div class="m sm">${D.hist.length} treinos registrados</div><h1 class="h1">Histórico</h1></div></div>
+  ${D.hist.length?'<button class="btn pri wbtn" id="wkopen">Resumo da semana</button>':''}
   <section class="blk">${D.hist.length?D.hist.map((h,hi)=>`<div class="ex" data-open="${hi}" role="button" tabindex="0"><div class="th">${esc((ESTN[h.est]||'?').slice(0,2).toUpperCase())}</div><div class="nm">${new Date(h.ts).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})} · ${esc(ESTN[h.est]||'')}<small>${h.pad.map(p=>PNOME[p]).join(', ')}</small></div><div class="dz">${h.dur} min</div></div>`).join(''):'<p class="m">Nenhum treino ainda. Comece pelo botão Montar treino do dia.</p>'}</section>`;
 }
 function cfg(){
@@ -532,8 +572,8 @@ function swapSheet(bi,ii){
 }
 function render(){
   const v=S.view;
-  $('app').innerHTML=v==='home'?home():v==='quiz'?quiz():v==='plan'?preview():v==='run'?runView():v==='sum'?summary():v==='hist'?hist():cfg();
-  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v||(b.dataset.go==='home'&&['quiz','plan','run','sum'].includes(v))?'page':'false'));
+  $('app').innerHTML=v==='home'?home():v==='quiz'?quiz():v==='plan'?preview():v==='run'?runView():v==='sum'?summary():v==='week'?week():v==='hist'?hist():cfg();
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v||(b.dataset.go==='hist'&&v==='week')||(b.dataset.go==='home'&&['quiz','plan','run','sum'].includes(v))?'page':'false'));
   if(v==='cfg')$('bk').value=JSON.stringify(D);
   document.body.classList.remove('printing');
   if(v==='run')watchRing();else{S.ringOff=false;miniUpd()}
@@ -617,6 +657,8 @@ document.addEventListener('click',e=>{
   if(t.id==='go'){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}wake();S.run={bi:0,t0:0,acc:0,paused:0,sets:{},out:[],start:Date.now(),rest:0,done:0};S.view='run';render();return}
   if(t.id==='tgl'){const r=S.run;collect();if(!r.t0){r.t0=now();beep(990,.25)}else if(r.paused){r.acc+=now()-r.paused;r.paused=0}else r.paused=now();render();return}
   if(t.id==='rc'){S.run.rc=(S.run.rc||0)+1;beep(990,.12);tick();return}
+  if(t.id==='wkopen'){S.wkOff=0;S.view='week';render();window.scrollTo(0,0);return}
+  if(d.wk){S.wkOff=Math.min(0,(S.wkOff||0)+(+d.wk));render();return}
   if(t.id==='print'){document.body.classList.add('printing');window.scrollTo(0,0);return}
   if(t.id==='fin'){const r=S.run;if(r.t0&&!r.done){r.done=bt();beep(440,.5)}render();return}
   if(d.set){collect();const[ii,si]=d.set.split('-').map(Number),s=S.run.sets[ii][si];s.ok=!s.ok;if(s.ok){const b=S.plan.blocks[S.run.bi];S.run.rest=now()+b.rest*1e3;if(!S.run.t0)S.run.t0=now()}render();return}
