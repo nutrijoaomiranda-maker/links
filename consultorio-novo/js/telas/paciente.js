@@ -8,7 +8,7 @@ export const ABAS = [
   ['prescricao', 'Plano alimentar'], ['anamnese', 'Anamnese'], ['financeiro', 'Financeiro']
 ];
 // Telas que mostram o cabeçalho, e qual aba fica marcada em cada uma.
-export const ABA_DA_TELA = { resumo: 'resumo', consultas: 'consultas', consulta: 'consulta', pesagens: 'pesagens', prescricao: 'prescricao', anamnese: 'anamnese', cadastro: 'anamnese', financeiro: 'financeiro' };
+export const ABA_DA_TELA = { resumo: 'resumo', consultas: 'consultas', consulta: 'consulta', pesagens: 'pesagens', prescricao: 'prescricao', anamnese: 'anamnese', cadastro: 'anamnese', financeiro: 'financeiro', pdf: '' };
 
 const iniciais = (n) => (n || '?').split(/\s+/).filter(Boolean).map((x) => x[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase();
 const SETA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
