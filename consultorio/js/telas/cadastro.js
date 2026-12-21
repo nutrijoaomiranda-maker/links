@@ -49,7 +49,7 @@ function venda() {
     ${f.forma === 'cartao' ? `<span class="flex" style="gap:4px;margin-left:6px"><button class="btn sm" data-a="mais" data-k="parcelas" data-d="-1" aria-label="Menos parcelas">−</button><b style="min-width:36px;text-align:center">${f.parcelas}x</b><button class="btn sm" data-a="mais" data-k="parcelas" data-d="1" aria-label="Mais parcelas">+</button></span>` : ''}
   </div></div>
   <div class="field flex" id="total" style="padding:8px 12px;justify-content:space-between">${total()}</div>
-  <div class="q">Ao salvar, o valor entra em Planos e pagamentos como <b class="bad">pendente</b>, até você marcar como pago.</div>`;
+  <div class="q">Ao salvar, o valor entra no Financeiro como <b class="bad">pendente</b>, até você marcar como pago.</div>`;
 }
 
 function total() {
@@ -77,7 +77,7 @@ export function render(id) {
   const i = idade(f.nasc), im = M.imc(num(f.peso), num(f.altura));
   const t = (n, r, extra = '') => campo(r, `<input class="field" name="${n}" value="${esc(f[n] ?? '')}" data-in="campo" ${extra}>`);
   return `
-  <div class="flex"><h1>${ed ? esc(f.nome) : 'Novo paciente'}</h1>${ed ? `<span class="sp"></span><a class="btn" href="#/consulta/${id}">Abrir consulta</a>` : ''}</div>
+  ${ed ? '<h2>Editar cadastro</h2>' : '<h1>Novo paciente</h1>'}
   <div class="row">
     <div class="grow">
       ${janela('Dados do paciente', `<div class="pad"><div class="grid">
@@ -126,8 +126,8 @@ function gravar(id) {
   }
   if (!id && num(f.peso) > 0) S.db.pesagens.push({ id: uid(), pacienteId: p.id, data: hoje(), origem: 'consulta', peso: num(f.peso), altura: num(f.altura) || null, bio: {}, circ: {}, dobras: {}, obs: 'Ponto de partida (cadastro)', pdf: true });
   salvar(); chave = null;
-  toast(id ? 'Alterações salvas.' : `${p.nome} cadastrada. 1º encontro marcado e pagamento pendente em Planos.`);
-  ir('#/pacientes');
+  toast(id ? 'Alterações salvas.' : `${p.nome} cadastrada. 1º encontro marcado e pagamento pendente no Financeiro.`);
+  ir(`#/resumo/${p.id}`);
 }
 
 export function acoes(id) {
@@ -153,7 +153,7 @@ export function acoes(id) {
     edData: (el) => { f.agendaEd[+el.dataset.i].data = el.value; },
     edHora: (el) => { f.agendaEd[+el.dataset.i].hora = el.value; },
     edFeita: (el) => { f.agendaEd[+el.dataset.i].feita = el.checked; },
-    cancelar: () => { chave = null; ir('#/pacientes'); },
+    cancelar: () => { chave = null; ir(id ? `#/anamnese/${id}` : '#/pacientes'); },
     salvar: () => gravar(id)
   };
 }

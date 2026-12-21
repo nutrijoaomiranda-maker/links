@@ -48,7 +48,7 @@ export function render(id) {
   const im = M.imc(num(f.peso), num(f.altura));
   const hist = M.pesagensDe(id).reverse();
   return `
-  <div class="flex"><h1>Pesagens — ${esc(p.nome)}</h1><span class="sp"></span><button class="btn" data-a="mostrar" title="Abre numa aba nova só as pesagens, medidas e gráficos, sem as suas anotações">Mostrar ao paciente ↗</button><a class="btn" href="#/consulta/${id}">◂ Voltar para a consulta</a></div>
+  <div class="note pad" style="flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 16px;gap:10px"><span><b>Esta é a aba que você compartilha.</b> O botão abre outra janela só com os gráficos e as pesagens, sem as suas anotações.</span><button class="btn strong" data-a="mostrar">Mostrar ao paciente ↗</button></div>
   <div class="row">
     ${janela(f.id ? 'Editar pesagem' : 'Nova pesagem', `<div class="pad" id="form">
       <div class="grid">

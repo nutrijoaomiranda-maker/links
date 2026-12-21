@@ -36,7 +36,7 @@ export function render() {
       <div class="field scroll" style="margin-top:4px">
         ${lista.length ? `<table class="t"><thead><tr><th>Paciente</th><th>Consulta</th><th>Próxima consulta</th><th>Pacote</th><th>Pagamento</th><th>Último feedback</th></tr></thead><tbody>
         ${vis.map((r) => `<tr data-nome="${esc(r.p.nome.toLowerCase())}">
-          <td><a href="#/consulta/${r.p.id}" style="font-weight:700">${esc(r.p.nome)}</a></td>
+          <td><a href="#/resumo/${r.p.id}" style="font-weight:700">${esc(r.p.nome)}</a></td>
           <td>${M.consultaXdeN(r.p)}</td>
           <td><a href="#/cadastro/${r.p.id}" title="Marcar dia e hora" style="text-decoration:none;color:inherit;${r.prox.i ? 'font-style:italic;color:#404040' : r.semana ? 'font-weight:700;color:var(--navy)' : ''}">${esc(r.prox.t)}</a></td>
           <td>${esc(r.p.pacote?.nome || '—')}</td>
@@ -53,7 +53,7 @@ export function render() {
           <span style="flex:1 1 90px">${esc(p.nome)}</span>
           <button class="btn sm ${e.enviado ? 'on ok' : ''}" data-a="whats" data-id="${p.id}">${e.enviado ? 'Enviado' : 'WhatsApp ↗'}</button>
           <button class="btn sm ${e.respondeu ? 'on' : ''}" data-a="colar" data-id="${p.id}" style="${e.respondeu ? 'color:var(--navy)' : ''}">${e.respondeu ? 'Respondeu' : 'Colar resposta'}</button></div>`; }).join('') || '<div class="q">Sem pacientes ativos.</div>'}
-        <p class="q" style="margin:4px 2px 0">“WhatsApp” abre o WhatsApp Web numa aba nova, já com a sua mensagem (dá para mudar o texto em “Pasta e backup”). Clicar de novo em “Enviado” desfaz. “Colar resposta”: você cola o que o paciente mandou e marca os pontos que vão para a cola da consulta.</p>
+        <p class="q" style="margin:4px 2px 0">“WhatsApp” abre o WhatsApp Web numa aba nova, já com a sua mensagem (dá para mudar o texto em “Configurações”). Clicar de novo em “Enviado” desfaz. “Colar resposta”: você cola o que o paciente mandou e marca os pontos que vão para a cola da consulta.</p>
       </div>`, { dir: `semana de ${br(semanaAtual())}` })}
       ${janela('Para resgatar', `<div class="pad note" style="margin-top:3px;gap:0">
         ${resg.map(({ p, motivo }) => `<div class="flex" style="padding:5px 2px;border-bottom:1px dotted #808080">

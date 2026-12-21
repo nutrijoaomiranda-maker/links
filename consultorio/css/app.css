@@ -1,6 +1,6 @@
-/* Tema "menu lateral" (opção 4, escolhida em 19/12/2026): menu azul-marinho à esquerda, conteúdo claro em cartões brancos. */
-@font-face{font-family:'DM Sans';src:url(../fonts/DMSans.woff2) format('woff2');font-weight:400 800;font-display:swap}
-@font-face{font-family:'DM Sans';src:url(../fonts/DMSans-italic.woff2) format('woff2');font-weight:400 800;font-style:italic;font-display:swap}
+/* Tema "Oceano claro" (escolhido em 20/12/2026): menu azul-marinho à esquerda, cartões brancos, fonte Plus Jakarta Sans, logo em quadrado amarelo. Tudo gira em torno do paciente (abas). */
+@font-face{font-family:'Plus Jakarta Sans';src:url(../fonts/PlusJakartaSans.woff2) format('woff2');font-weight:400 800;font-display:swap}
+@font-face{font-family:'Plus Jakarta Sans';src:url(../fonts/PlusJakartaSans-italic.woff2) format('woff2');font-weight:400 800;font-style:italic;font-display:swap}
 :root{color-scheme:light;
   --fundo:#EEF1F6;--cartao:#FFFFFF;--borda:#E3E7EE;--borda2:#D5DBE4;--suave:#F3F5F8;--suave2:#F8F9FB;
   --marinho:#0A1628;--azul:#0066FF;--azul2:#0057D9;--azulclaro:#E8F0FF;--ciano:#00CFFF;
@@ -8,7 +8,7 @@
   /* nomes antigos, usados nas telas */
   --g:var(--suave);--navy:var(--marinho);--blue:var(--azul);--ink:var(--texto);--q:var(--cinza);--ok:#047857;--bad:#C2410C;--warn:#92400E;--note:#FFF7E0;--sel:#F0F5FF;--mute:var(--cinza);
   --campo:#FFFFFF;--linha:var(--borda);--papel:var(--fundo);--papel2:var(--suave);--tinta:var(--texto);--marrom:var(--marinho);--laranja:var(--azul);--mostarda:#F59E0B;--ambar:var(--azul);--crt:var(--marinho);
-  --ui:'DM Sans','Segoe UI',system-ui,sans-serif;--txt:'DM Sans','Segoe UI',system-ui,sans-serif;--maq:'DM Sans','Segoe UI',system-ui,sans-serif}
+  --ui:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;--txt:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif;--maq:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;color:var(--texto);font:15px/1.5 var(--txt)}
 html,body{background:var(--fundo)}
@@ -168,3 +168,42 @@ table.mostra td.tot{font-weight:800}
 .mostra .bom{color:var(--ok)}.mostra .ruim{color:var(--bad)}.mostra .neutro{color:var(--cinza)}
 @media print{body{background:#fff}}
 ul.cola .warn{color:#F59E0B}
+
+/* ---------- Oceano claro (20/12/2026): marca, cabeçalho do paciente e abas ---------- */
+@font-face{font-family:'Press Start 2P';src:url(../fonts/PressStart2P-400.woff2) format('woff2');font-display:swap}
+.win{border-radius:18px}
+.marca{gap:12px;padding:2px 8px 22px}
+.marca img{width:42px;height:42px;border-radius:12px}
+.marca .nome{display:flex;flex-direction:column;gap:5px;line-height:1}
+.marca .nome b{font:400 9px/1.2 'Press Start 2P',monospace;color:#fff;letter-spacing:.02em}
+.marca .nome small{font:600 12px var(--ui);color:#B8C4D6}
+.nav .btn.on{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 3px 0 0 var(--amarelo)}
+:root{--amarelo:#FFD700}
+.pac-cab{background:var(--cartao);border:1px solid var(--borda);border-radius:20px;padding:18px 22px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}
+.pac-cab .voltar{width:44px;height:44px;padding:0;justify-content:center;border-radius:12px}
+.pac-cab .av{width:54px;height:54px;border-radius:50%;background:var(--azulclaro);color:var(--azul2);font:800 18px var(--ui);display:flex;align-items:center;justify-content:center;flex:none}
+.pac-cab .quem{flex:1 1 260px;display:flex;flex-direction:column;gap:4px}
+.pac-cab .quem span{color:var(--cinza);font-size:13px}
+.pac-cab .prox{display:flex;flex-direction:column;gap:1px;padding:7px 14px;border-radius:12px;background:#FFF6CC}
+.pac-cab .prox small{font:700 11px var(--ui);color:#6B5600}
+.pac-cab .prox b{font:800 15px var(--ui);color:var(--marinho)}
+.pac-cab .acoes{display:flex;flex-wrap:wrap;gap:8px}
+.pac-cab .acoes .btn{min-height:44px;border-radius:12px;padding:10px 16px}
+.abas{display:flex;flex-wrap:wrap;gap:8px}
+.abas a{padding:9px 16px;border-radius:999px;font:700 14px var(--ui);color:var(--marinho);background:#fff;border:1px solid var(--borda);text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.abas a:hover{border-color:var(--borda2);background:var(--suave)}
+.abas a.on{background:var(--marinho);border-color:var(--marinho);color:#fff}
+.abas a.consulta-on{background:var(--azul);border-color:var(--azul);color:#fff}
+.res{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+.res>div{display:flex;flex-direction:column;gap:18px}
+@media(max-width:1000px){.res{grid-template-columns:minmax(0,1fr)}}
+.stats{display:flex;flex-wrap:wrap;gap:14px 36px}
+.stats>div{display:flex;flex-direction:column;gap:2px}
+.stats small{font:600 12px var(--ui);color:var(--cinza)}
+.stats b{font:800 26px/1.15 var(--ui);color:var(--marinho);letter-spacing:-.02em}
+.stats .d{font:700 12px var(--ui)}
+.cons{border:1px solid var(--borda);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.cons h3{margin:0;font:800 15px var(--ui)}
+.cons .cat{font:700 12px var(--ui);color:var(--cinza);margin-top:4px}
+.cons ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.cons .warn{color:#F59E0B}

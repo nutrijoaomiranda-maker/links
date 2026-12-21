@@ -145,12 +145,12 @@ export function render(id) {
   if (!p) return `<h1>Prescrição</h1>${janela('Escolha o paciente', `<div class="pad list">${M.ativos().map((x) => `<div><a href="#/prescricao/${x.id}" style="font-weight:700">${esc(x.nome)}</a></div>`).join('') || 'Nenhum paciente ativo.'}</div>`)}`;
   if (!A.pronto()) { A.carregar().then(() => atualizar(id)).catch((e) => toast('Não consegui carregar a tabela de alimentos: ' + e.message)); return '<p>Carregando a tabela de alimentos…</p>'; }
   const vers = prescricoesDe(id); const v = versao(id); const pr = atual(id);
-  if (!pr) return `<div class="flex"><h1>Prescrição — ${esc(p.nome)}</h1></div>
+  if (!pr) return `
     ${janela('Nenhuma prescrição ainda', `<div class="pad"><p style="margin:0">Monte o plano junto com ${esc(M.primeiroNome(p))} na consulta.</p><div class="flex">${temEsqueleto(p) ? `<button class="btn strong" data-a="comecarEsq">Começar a partir do esqueleto (${p.esqueleto.planos.length} planejamento${p.esqueleto.planos.length > 1 ? 's' : ''})</button><button class="btn" data-a="comecar">Começar em branco</button>` : '<button class="btn strong" data-a="comecar">Começar prescrição</button>'}</div></div>`)}
     ${temEsqueleto(p) ? painelEsqueleto(p, '').replace('data-a="esqCriar"', 'data-a="esqCriar" disabled') : ''}`;
   ordenar(pr);
   return `
-  <div class="flex"><h1>Prescrição — ${esc(p.nome)}</h1><span class="sp"></span>
+  <div class="flex"><h2>Plano alimentar</h2><span class="sp"></span>
     ${vers.length > 1 ? `<label class="flex" style="gap:4px">Versão <select class="field" data-ch="versao" style="width:auto">${vers.map((x, k) => `<option value="${x.id}" ${x.id === v.id ? 'selected' : ''}>${k + 1} · ${br(x.data, true)}</option>`).join('')}</select></label>` : `<span class="q">criada em ${br(v.data, true)}</span>`}
     <button class="btn" data-a="novaVersao" title="Copia esta prescrição (com todos os planejamentos) para uma nova, com a data de hoje. A anterior fica guardada.">Nova versão (copiar esta)</button></div>
   <div class="flex" style="gap:4px;align-items:center" role="tablist" aria-label="Planejamentos">

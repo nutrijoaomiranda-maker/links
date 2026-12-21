@@ -10,6 +10,7 @@ import { esqueleto, acoesEsqueleto } from './esqueleto.js';
 let organizar = false;
 let graf = false; // gráficos abertos na consulta
 let editando = null; // id de uma consulta passada aberta para edição
+export const editarPassada = (cid) => { editando = cid; };
 const SENTE = ['Roupas mais largas', 'Medidas', 'Disposição', 'Músculo mais firme', 'Pele'];
 const DEVER = 'Dever de casa';
 const OLHO = '<svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6c2-3.5 4.5-5 7-5s5 1.5 7 5c-2 3.5-4.5 5-7 5S3 9.5 1 6z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="6" r="2" fill="currentColor"/></svg>';
@@ -137,16 +138,8 @@ export function render(id) {
   if (!p) return escolher();
   const ant = M.concluidas(id).at(-1), c = atual(id, false), ed = editando ? alvo(id, false) : null, nb = ed || c;
   if (nb) garantirPontos(nb);
-  const ult = ant ? difDias(ant.data, hoje()) : null;
   const anteriores = M.concluidas(id).reverse();
-  const i = idade(p.nasc);
   return `
-  <div class="field flex" style="padding:10px 14px;gap:6px 28px;align-items:baseline">
-    <h1>${esc(p.nome)}${i != null ? `, ${i}` : ''}</h1>
-    <span><b>Consulta ${M.consultaXdeN(p)}</b></span><span>${esc(p.pacote ? 'Pacote ' + p.pacote.nome.toLowerCase() : 'Sem pacote')}</span>
-    ${ult != null ? `<span>Última consulta há ${ult} dia${ult === 1 ? '' : 's'}</span>` : ''}${p.objetivo ? `<span>Objetivo: ${esc(p.objetivo)}</span>` : ''}
-    <span class="sp"></span><button class="btn sm" data-a="mostrar" title="Abre numa aba nova só as pesagens, medidas e gráficos, sem as suas anotações">Mostrar ao paciente ↗</button><a class="btn sm" href="#/cadastro/${p.id}">Cadastro</a>
-  </div>
   <div class="row" style="align-items:stretch">
     ${janela('Cola da consulta passada', `<div class="note pad" style="margin-top:3px;padding:14px 16px 16px;gap:14px;flex:1">${cola(p, ant, c)}</div>`, { dir: ant ? br(ant.data) : '', cls: 'grow' })}
     ${janela('Os 3 indicadores', indicadores(p, ant, c), { dir: '3 últimas pesagens', cls: 'side' }).replace('class="win side"', 'class="win side" style="flex:1 1 460px"')}

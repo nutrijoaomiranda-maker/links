@@ -29,7 +29,7 @@ export function render() {
   const sit = (x) => x.pagoEm ? ['ok', `pago ${br(x.pagoEm)}`] : x.vencimento < h ? ['bad', `atrasado desde ${br(x.vencimento)}`] : x.criadoEm === h ? ['warn', 'cadastrado hoje · aguardando pagamento'] : ['warn', `vence ${br(x.vencimento)}`];
 
   return `
-  <div class="flex"><h1>Planos e pagamentos</h1><span class="q">${nomeMes(mes)} de ${mes.slice(0, 4)}</span></div>
+  <div class="flex"><h1>Financeiro</h1><span class="q">${nomeMes(mes)} de ${mes.slice(0, 4)}</span></div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
     <div class="field kpi"><span class="h">Recebido em ${nomeMes(mes)}</span><b class="num">${brl(rMes)}</b><span class="q">${rAnt || rMes ? `${rMes >= rAnt ? '▲' : '▼'} ${brl(Math.abs(rMes - rAnt))} ${rMes >= rAnt ? 'sobre' : 'abaixo de'} ${nomeMes(mesAnt(mes))}` : 'nada ainda'}</span></div>
     <div class="field kpi"><span class="h">A receber em 30 dias</span><b class="num">${brl(aReceber.reduce((t, x) => t + x.valor, 0))}</b><span class="q">${aReceber.length} parcela${aReceber.length === 1 ? '' : 's'}</span></div>

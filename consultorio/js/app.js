@@ -13,8 +13,14 @@ import * as config from './telas/config.js';
 import * as pdf from './telas/pdf.js';
 import * as agenda from './telas/agenda.js';
 import * as mostrar from './telas/mostrar.js';
+import * as resumo from './telas/resumo.js';
+import * as consultas from './telas/consultas.js';
+import * as anamnese from './telas/anamnese.js';
+import * as financeiro from './telas/financeiro.js';
+import { cabecalho, ABA_DA_TELA } from './telas/paciente.js';
+import * as M from './modelo.js';
 
-const telas = { pacientes, agenda, cadastro, consulta, pesagens, prescricao, planos, config, pdf, mostrar };
+const telas = { pacientes, agenda, cadastro, consulta, pesagens, prescricao, planos, config, pdf, mostrar, resumo, consultas, anamnese, financeiro };
 const view = document.getElementById('view');
 const nav = document.getElementById('nav');
 let atual = null, ultimaTela = '';
@@ -27,26 +33,21 @@ export const pacienteDaRota = () => rota().id;
 const ICONES = {
   pacientes: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-4-5.5"/>',
   agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-  consulta: '<path d="M4 4h16v12H8l-4 4z"/>',
-  prescricao: '<path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/>',
-  planos: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',
-  pdf: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
-  pasta: '<path d="M3 7h6l2 2h10v10H3z"/>'
+  financeiro: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',
+  config: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'
 };
 
-function menu(nome, id) {
-  const comPaciente = (t) => (id && ['consulta', 'pesagens', 'prescricao', 'cadastro', 'pdf'].includes(nome) ? `#/${t}/${id}` : `#/${t}`);
+// Menu enxuto: tudo de um paciente fica nas abas dele (cabeçalho do paciente).
+function menu(nome) {
   const b = (href, t, on, ic) => `<a class="btn ${on ? 'on' : ''}" href="${href}" ${on ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[ic]}</svg>${t}</a>`;
-  const itens = [
-    b('#/pacientes', 'Pacientes', nome === 'pacientes' || nome === 'cadastro', 'pacientes'),
+  const doPaciente = nome === 'pacientes' || nome in ABA_DA_TELA || nome === 'pdf';
+  nav.innerHTML = [
+    b('#/pacientes', 'Pacientes', doPaciente, 'pacientes'),
     b('#/agenda', 'Agenda', nome === 'agenda', 'agenda'),
-    b(comPaciente('consulta'), 'Consulta', nome === 'consulta' || nome === 'pesagens', 'consulta'),
-    b(comPaciente('prescricao'), 'Prescrição', nome === 'prescricao', 'prescricao'),
-    b('#/planos', 'Planos e pagamentos', nome === 'planos', 'planos')
-  ];
-  if (['consulta', 'prescricao', 'pesagens', 'pdf'].includes(nome)) itens.push(b(comPaciente('pdf'), 'PDF do paciente', nome === 'pdf', 'pdf'));
-  itens.push('<span class="sp"></span>', b('#/config', 'Pasta e backup', nome === 'config', 'pasta'));
-  nav.innerHTML = itens.join('');
+    b('#/planos', 'Financeiro', nome === 'planos', 'financeiro'),
+    '<span class="sp"></span>',
+    b('#/config', 'Configurações', nome === 'config', 'config')
+  ].join('');
 }
 
 export function render() {
@@ -54,9 +55,11 @@ export function render() {
   const { nome, id } = rota();
   atual = telas[nome];
   document.body.classList.toggle('vitrine', nome === 'mostrar');
-  if (nome === 'mostrar') nav.innerHTML = ''; else menu(nome, id);
+  if (nome === 'mostrar') nav.innerHTML = ''; else menu(nome);
   const y = nome === ultimaTela ? window.scrollY : 0;
-  view.innerHTML = atual.render(id);
+  const p = id && nome in ABA_DA_TELA ? M.paciente(id) : null;
+  view.innerHTML = (p ? cabecalho(p, nome) : '') + atual.render(id);
+  const bm = view.querySelector('[data-mostrar]'); if (bm) bm.onclick = () => abrirParaPaciente(id);
   ligar(view, atual.acoes(id));
   atual.depois?.(view, id);
   ultimaTela = nome;
@@ -103,7 +106,7 @@ const daAbaPrincipal = () => { try { const o = window.opener?.__consultorio; if 
 export const abrirParaPaciente = (id) => window.open(`${location.pathname}#/mostrar/${encodeURIComponent(id)}`, '_blank');
 if (location.hash.startsWith('#/mostrar') && daAbaPrincipal()) {
   document.getElementById('status').textContent = 'só para ver · nada aqui altera os dados';
-  document.getElementById('titulo').textContent = 'Shark Squad · Nutrição';
+  document.getElementById('titulo').textContent = 'Nutrição';
   render();
   const atualizarVitrine = () => { if (S.modo === 'vitrine' && daAbaPrincipal()) render(); };
   window.addEventListener('focus', atualizarVitrine);

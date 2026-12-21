@@ -9,7 +9,7 @@ export function render() {
   const c = S.db.config;
   const ta = (k, r, dica) => campo(r, `<textarea class="field" rows="3" data-in="msg" data-k="${k}">${esc(c[k])}</textarea><span class="q">${dica}</span>`);
   return `
-  <h1>Pasta e backup</h1>
+  <h1>Configurações</h1><p class="q" style="margin:0">Pasta e backup, Meus alimentos, listas de vegetais, roteiro de anamnese e mensagens prontas.</p>
   <div class="row">
     <div class="grow">
       ${janela('Onde estão os seus dados', `<div class="pad">
