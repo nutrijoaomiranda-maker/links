@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Central de Treino</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#121417">
+<meta name="theme-color" content="#07101f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,7 +15,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-<style>:root{color-scheme:dark;--b:#121417;--c:#1a1d21;--c2:#25292f;--line:#23272c;--t:#e6e8eb;--m:#8a919b;--a:#c8ec4a;--ao:#121417;--as:rgba(200,236,74,.14);--mid:#e7b44c;--low:#ef6f5a}
+<style>:root{color-scheme:dark;--b:#07101f;--c:#0d1a2e;--c2:#15243b;--line:#1a2b45;--t:#e8eef7;--m:#8ea0ba;--a:#00cfff;--ao:#07101f;--as:rgba(0,207,255,.14);--az:#0066ff;--mid:#ffd700;--low:#ef6f5a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--b);color:var(--t);font:16px/1.45 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
@@ -84,7 +84,7 @@ button{cursor:pointer;border:0;background:none}
 .ctl-l{display:flex;gap:22px;justify-content:center;font-size:11px;color:var(--m);margin-top:-4px}.ctl-l span{width:74px;text-align:center}
 .sets{display:grid;grid-template-columns:1.2em minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin:2px 0 12px}
 .sets input,input.t,textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--c2);padding:10px 12px;font-size:16px;min-height:44px;color:var(--t)}
-.sets input::placeholder,input.t::placeholder{color:#5f6670}
+.sets input::placeholder,input.t::placeholder{color:#5d6f8a}
 .chk{width:44px;height:44px;border-radius:12px;background:var(--c2);display:grid;place-items:center;color:var(--m)}
 .chk svg{width:18px}.chk[aria-pressed=true]{background:var(--a);color:var(--ao)}
 label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
@@ -92,7 +92,7 @@ textarea{min-height:110px;font:13px/1.4 ui-monospace,monospace}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .chip{border:1px solid var(--line);border-radius:99px;padding:8px 14px;background:var(--c2);min-height:40px;font-weight:600;font-size:14px;color:var(--m)}
 .chip[aria-pressed=true]{background:var(--as);border-color:var(--a);color:var(--a)}
-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(18,20,23,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom));z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(7,16,31,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom));z-index:5}
 nav button{flex:1;max-width:160px;color:var(--m);font-size:11px;font-weight:600;min-height:50px;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:center}
 nav button svg{width:22px}
 nav button[aria-current=page]{color:var(--a)}
@@ -115,13 +115,13 @@ nav button[aria-current=page]{color:var(--a)}
 .cs{font-size:13px;color:var(--m);min-height:18px}
 .cyc.last .cn b,.cyc.last .cs{color:var(--a)}
 .cyc.last .cs{font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.04em}
-.mini{position:fixed;top:0;left:0;right:0;z-index:8;display:flex;align-items:center;gap:12px;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 16px 10px;background:rgba(18,20,23,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.mini{position:fixed;top:0;left:0;right:0;z-index:8;display:flex;align-items:center;gap:12px;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 16px 10px;background:rgba(7,16,31,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .mini b{font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--a);line-height:1}
 .mini span{font-size:13px;color:var(--m)}
 .mini em{font-style:normal;font-size:13px;font-weight:700;background:var(--as);color:var(--a);padding:4px 10px;border-radius:99px}
-.share{background:radial-gradient(120% 60% at 100% 0%,rgba(200,236,74,.16),transparent 60%),linear-gradient(180deg,#1a1d21,#121417);border:1px solid var(--line);border-radius:26px;padding:22px 20px 18px;display:flex;flex-direction:column;gap:14px}
+.share{background:radial-gradient(120% 60% at 100% 0%,rgba(0,102,255,.38),transparent 62%),radial-gradient(90% 40% at 0% 100%,rgba(0,207,255,.10),transparent 70%),linear-gradient(180deg,#0d1a2e,#07101f);border:1px solid var(--line);border-radius:26px;padding:22px 20px 18px;display:flex;flex-direction:column;gap:14px}
 .sh-top{display:flex;align-items:center;gap:12px}
-.sh-logo{width:54px;height:54px;border-radius:16px;background:#0e1013;display:grid;place-items:center;color:var(--a);flex:none}.sh-logo svg{width:38px}
+.sh-logo{width:54px;height:54px;border-radius:16px;background:#050b16;display:grid;place-items:center;color:var(--a);flex:none}.sh-logo svg{width:38px}
 .sh-brand{font-weight:900;letter-spacing:.16em;font-size:17px;color:var(--a)}
 .sh-date{font-size:13px;color:var(--m)}.sh-date::first-letter{text-transform:uppercase}
 .sh-title{font-size:38px;font-weight:900;letter-spacing:-.03em;line-height:1}
