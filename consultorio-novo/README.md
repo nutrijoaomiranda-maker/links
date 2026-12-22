@@ -28,6 +28,7 @@ Coloque essa pasta dentro do Google Drive ou do OneDrive para ter backup na nuve
 O paciente entra pelo celular com um convite, cria a própria senha e vê só o que foi enviado para ele: dever de casa (que ele marca), refeições, plano, pesagens e próximo encontro.
 
 - `banco/instalar.sql`: tabelas e regras de acesso do Supabase. As instruções estão no começo do arquivo. Em Authentication, a opção "Confirm email" precisa ficar desligada, porque o login do paciente é o número do WhatsApp.
+- `banco/checkin.sql`: check-in da semana e recados. Rode depois do `instalar.sql`. As perguntas ficam em `paciente/perguntas.js`.
 - `paciente/config.js`: endereço do banco e chave **pública** (publishable). Vazio = o app do consultório esconde tudo sobre o app do paciente. A chave secreta nunca entra no código.
 - `js/appPaciente.js` e `js/telas/acesso.js`: convites, envio e busca das marcas no app do consultório.
 - Ao publicar, copie também a pasta `paciente/`. Se mudar arquivos dela, troque `VERSAO` em `paciente/sw.js`.

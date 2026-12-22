@@ -18,11 +18,12 @@ import * as consultas from './telas/consultas.js';
 import * as anamnese from './telas/anamnese.js';
 import * as financeiro from './telas/financeiro.js';
 import * as acesso from './telas/acesso.js';
+import * as checkins from './telas/checkins.js';
 import { configurado, buscar } from './appPaciente.js';
 import { cabecalho, ABA_DA_TELA } from './telas/paciente.js';
 import * as M from './modelo.js';
 
-const telas = { pacientes, agenda, cadastro, consulta, pesagens, prescricao, planos, config, pdf, mostrar, resumo, consultas, anamnese, financeiro, acesso };
+const telas = { pacientes, agenda, cadastro, consulta, pesagens, prescricao, planos, config, pdf, mostrar, resumo, consultas, anamnese, financeiro, acesso, checkins };
 const view = document.getElementById('view');
 const nav = document.getElementById('nav');
 let atual = null, ultimaTela = '';

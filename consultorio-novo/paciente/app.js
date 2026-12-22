@@ -1,8 +1,9 @@
 // App do paciente: entra com o convite, vê o que o nutricionista liberou e marca o dever de casa.
 import { criarNuvem, configurado, emailDoNumero } from './nuvem.js';
+import { SECOES, PERGUNTAS, precisa, vazia } from './perguntas.js';
 
 const N = criarNuvem('shark-paciente');
-const ACEITE = '2026-12-v1'; // versão do texto de autorização; mude se o texto mudar
+const ACEITE = '2026-12-v2'; // versão do texto de autorização; mude se o texto mudar
 const app = document.getElementById('app');
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dataIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -13,7 +14,14 @@ const fmt = (n) => n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximum
 const inicioDaSemana = () => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dataIso(d); };
 const diaLongo = (s) => { const t = meioDia(s).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }); return t[0].toUpperCase() + t.slice(1); };
 
-let est = { tela: 'hoje', plano: 0, eu: null, d: null, em: null, marcas: new Set(), dia: hoje() };
+// Check-in: de sexta a domingo fala desta semana; na segunda e na terça, ainda da que passou.
+function semanaDoCheckin() {
+  const d = new Date(), w = (d.getDay() + 6) % 7; // 0 = segunda
+  if (w > 1 && w < 4) return null;
+  d.setDate(d.getDate() - w - (w < 2 ? 7 : 0)); return dataIso(d);
+}
+
+let est = { semana: null, checkin: null, form: null, recados: [], comCheckin: false, tela: 'hoje', plano: 0, eu: null, d: null, em: null, marcas: new Set(), dia: hoje() };
 const chaveMarca = (item, dia) => `${dia}|${item}`;
 const ocupados = new Set();
 
@@ -32,7 +40,7 @@ function telaEntrar(primeira, codigo = '') {
       ${primeira ? `<label>Código do convite<input name="codigo" class="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(codigo)}" required></label>`
         : '<label>WhatsApp com DDD<input name="tel" type="tel" inputmode="tel" autocomplete="username" placeholder="(31) 99999-9999" required></label>'}
       <div style="display:flex;flex-direction:column;gap:6px">${senha(primeira)}</div>
-      ${primeira ? '<label class="aceite"><input type="checkbox" name="aceite"><span>Autorizo guardar e usar meus dados de saúde neste app (peso, medidas, plano alimentar e o que eu marcar) para o meu acompanhamento nutricional. Posso pedir para apagar tudo quando quiser.</span></label>' : ''}
+      ${primeira ? '<label class="aceite"><input type="checkbox" name="aceite"><span>Autorizo guardar e usar meus dados de saúde neste app (peso, medidas, plano alimentar e o que eu marcar ou responder) para o meu acompanhamento nutricional. Posso pedir para apagar tudo quando quiser.</span></label>' : ''}
       <p class="erro" role="alert"></p>
       <button class="forte">${primeira ? 'Criar senha e entrar' : 'Entrar'}</button>
     </form>
@@ -71,11 +79,15 @@ function telaEntrar(primeira, codigo = '') {
 async function carregar(primeira) {
   try {
     const desde = inicioDaSemana();
-    const [eu, lib, ms] = await Promise.all([N.ler('pacientes?select=id,nome'), N.ler('liberado?select=dados,enviado_em'), N.lerTudo(`marcas?select=item,dia&dia=gte.${desde}&order=dia,item`)]);
+    const semana = semanaDoCheckin();
+    // Se o banco ainda não tiver o check-in instalado, o resto do app funciona igual.
+    const talvez = (consulta) => N.ler(consulta).catch((e) => { if (e.status === 404) return null; throw e; });
+    const [eu, lib, ms, cs, rs] = await Promise.all([N.ler('pacientes?select=id,nome'), N.ler('liberado?select=dados,enviado_em'), N.lerTudo(`marcas?select=item,dia&dia=gte.${desde}&order=dia,item`),
+      talvez(`checkins?select=respostas&semana=eq.${semana || desde}`), talvez('recados?select=id,texto,criado_em,lido_em&order=criado_em.desc&limit=6')]);
     if (!eu.length) { await N.sair(); telaEntrar(true); avisar('Este acesso foi encerrado. Peça um convite novo ao seu nutricionista.'); return; }
-    Object.assign(est, { eu: eu[0], d: lib[0]?.dados || null, em: lib[0]?.enviado_em || null, dia: hoje(), marcas: new Set(ms.map((m) => chaveMarca(m.item, m.dia))) });
+    Object.assign(est, { eu: eu[0], d: lib[0]?.dados || null, em: lib[0]?.enviado_em || null, semana, comCheckin: !!cs, checkin: (semana && cs?.[0]) || null, recados: rs || [], dia: hoje(), marcas: new Set(ms.map((m) => chaveMarca(m.item, m.dia))) });
     if (est.plano >= (est.d?.planos?.length || 0)) est.plano = 0;
-    desenhar();
+    if (!est.form) desenhar(); // não apaga o que está sendo escrito no check-in
   } catch (e) {
     if (e.status === 401) { telaEntrar(false); avisar(e.message); }
     else if (primeira || !est.eu) { app.innerHTML = `<div class="corpo"><div class="vazio">${esc(e.status ? 'Não consegui buscar os seus dados agora.' : e.message)}</div><button class="forte" id="denovo">Tentar de novo</button></div>`; app.querySelector('#denovo').onclick = () => carregar(true); }
@@ -108,11 +120,62 @@ const lista = (itens, sub) => `<div class="cartao">${itens.map((x) => `<button c
 
 function telaHoje() {
   const { d } = est, p = d.proximo?.data >= est.dia ? d.proximo : null, dever = d.dever || [], refs = d.refeicoes || [];
-  return `${p ? `<div class="prox"><div><small>Próximo encontro</small><b>${br(p.data)}, ${meioDia(p.data).toLocaleDateString('pt-BR', { weekday: 'long' }).replace('-feira', '')}${p.hora ? `, às ${esc(p.hora.replace(':00', 'h').replace(':', 'h'))}` : ''}</b></div>${d.consulta ? `<span>Consulta ${d.consulta.n} de ${d.consulta.de}</span>` : ''}</div>` : ''}
+  return `${cartaoRecados()}${p ? `<div class="prox"><div><small>Próximo encontro</small><b>${br(p.data)}, ${meioDia(p.data).toLocaleDateString('pt-BR', { weekday: 'long' }).replace('-feira', '')}${p.hora ? `, às ${esc(p.hora.replace(':00', 'h').replace(':', 'h'))}` : ''}</b></div>${d.consulta ? `<span>Consulta ${d.consulta.n} de ${d.consulta.de}</span>` : ''}</div>` : ''}
+    ${cartaoCheckin()}
     <section><div class="linha"><h2>Dever de casa de hoje</h2>${dever.length ? `<b>${dever.filter((x) => feito(x.id)).length} de ${dever.length}</b>` : ''}</div>
       ${dever.length ? lista(dever, (x) => naSemana(x.id)) : '<div class="vazio">Nenhum dever de casa por enquanto.</div>'}</section>
     ${refs.length ? `<section><h2>Refeições de hoje</h2>${lista(refs, (x) => x.hora)}</section>` : ''}
-    <p class="q">Marque só o que você fez hoje. As marcas aparecem para o seu nutricionista.</p>`;
+    <p class="q">Marque só o que você fez hoje. As marcas aparecem para o seu nutricionista.</p>
+    ${recadosLidos()}`;
+}
+
+// ---------- recados e check-in ----------
+const quando = (s) => new Date(s).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+const cartaoRecados = () => est.recados.filter((r) => !r.lido_em).reverse().map((r) => `<div class="cartao pad recado"><div class="linha"><h2>Recado do seu nutricionista</h2><span class="q">${quando(r.criado_em)}</span></div><p>${esc(r.texto)}</p><button class="fraco" data-lido="${esc(r.id)}">Ok, li</button></div>`).join('');
+const recadosLidos = () => { const l = est.recados.filter((r) => r.lido_em); return l.length ? `<details class="cartao"><summary>Recados anteriores</summary>${l.map((r) => `<div class="antigo"><span class="q">${quando(r.criado_em)}</span><p>${esc(r.texto)}</p></div>`).join('')}</details>` : ''; };
+function cartaoCheckin() {
+  if (!est.comCheckin || !est.semana) return '';
+  return est.checkin ? `<div class="cartao pad"><div class="linha"><h2>Check-in enviado</h2><button class="texto" id="abrir-checkin">Mudar</button></div><p class="q">Obrigado! O seu nutricionista vai ver antes da próxima consulta.</p></div>`
+    : `<div class="cartao pad checkin"><h2>Como foi a sua semana?</h2><p>Leva uns 3 minutos e ajuda muito na sua próxima consulta.</p><button class="forte" id="abrir-checkin">Responder</button></div>`;
+}
+function telaCheckin() {
+  const f = est.form, tem = (q, v) => (q.tipo === 'varias' ? (f[q.k] || []).includes(v) : f[q.k] === v);
+  const botoes = (q, vs, classe, rotulo = (v) => v) => `<div class="opcoes ${classe}">${vs.map((v) => `<button type="button" data-q="${q.k}" data-r="${esc(v)}" aria-pressed="${tem(q, v)}">${esc(rotulo(v))}</button>`).join('')}</div>`;
+  const de = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const campo = (q) => (q.tipo === 'nota' ? `${botoes(q, de(q.de, q.ate), 'notas')}<div class="linha q"><span>${q.de}: ${q.pontas[0]}</span><span>${q.ate}: ${q.pontas[1]}</span></div>`
+    : q.tipo === 'vezes' ? botoes(q, de(0, 7), 'vezes', (v) => (v === 7 ? '7+' : v)) : botoes(q, q.o, ''));
+  return `${SECOES.map(([nome, ps]) => `<section><h2>${nome}</h2>${ps.map((q) => (q.tipo === 'texto'
+    ? `<div class="cartao pad"><label for="r-${q.k}"><b>${q.t}</b> <span class="q">se quiser</span></label><textarea id="r-${q.k}" data-texto="${q.k}" maxlength="800" rows="3" placeholder="${q.dica}">${esc(f[q.k])}</textarea></div>`
+    : `<fieldset class="cartao pad" id="p-${q.k}" tabindex="-1"><legend>${q.t}${q.tipo === 'varias' ? ' <span class="q">pode marcar mais de um</span>' : ''}</legend>${campo(q)}</fieldset>`)).join('')}</section>`).join('')}
+    <p class="erro" role="alert" id="erro-checkin"></p><button class="forte" id="enviar-checkin">Enviar check-in</button>`;
+}
+function abrirCheckin() { est.form = structuredClone(est.checkin?.respostas || {}); desenhar(); window.scrollTo(0, 0); }
+function responder(b) {
+  app.querySelector('#erro-checkin').textContent = '';
+  const q = PERGUNTAS.find((x) => x.k === b.dataset.q), v = q.o ? b.dataset.r : +b.dataset.r, f = est.form;
+  if (q.tipo === 'varias') {
+    const l = f[q.k] || [];
+    f[q.k] = l.includes(v) ? l.filter((x) => x !== v) : v === q.so ? [v] : [...l.filter((x) => x !== q.so), v];
+  } else f[q.k] = f[q.k] === v && q.livre ? null : v;
+  b.parentElement.querySelectorAll('button').forEach((x) => { const y = q.o ? x.dataset.r : +x.dataset.r; x.setAttribute('aria-pressed', q.tipo === 'varias' ? f[q.k].includes(y) : f[q.k] === y); });
+}
+async function enviarCheckin(b) {
+  const f = est.form, erro = app.querySelector('#erro-checkin'), falta = PERGUNTAS.find((q) => precisa(q) && vazia(f[q.k]));
+  if (falta) { erro.textContent = `Falta responder: ${falta.t}`; const c = app.querySelector(`#p-${falta.k}`); c.scrollIntoView({ block: 'center' }); c.focus({ preventScroll: true }); avisar(`Falta responder: ${falta.t}`); return; }
+  const r = Object.fromEntries(PERGUNTAS.map((q) => [q.k, typeof f[q.k] === 'string' ? f[q.k].trim() : f[q.k]]).filter(([, v]) => !vazia(v)));
+  b.disabled = true; erro.textContent = '';
+  try {
+    await N.funcao('enviar_checkin', { p_semana: est.semana, p_respostas: r });
+    est.checkin = { respostas: r }; est.form = null; desenhar(); window.scrollTo(0, 0); avisar('Check-in enviado. Obrigado!');
+  } catch (x) {
+    if (x.status === 401) { est.form = null; telaEntrar(false); avisar(x.message); return; }
+    b.disabled = false; erro.textContent = x.status === 400 ? 'O prazo deste check-in acabou. O próximo abre na sexta.' : x.status ? 'Não consegui enviar. Tente de novo.' : x.message;
+  }
+}
+app.addEventListener('input', (e) => { if (est.form && e.target.dataset.texto) est.form[e.target.dataset.texto] = e.target.value; });
+async function leuRecado(id) {
+  const r = est.recados.find((x) => x.id === id); r.lido_em = new Date().toISOString(); desenhar();
+  try { await N.funcao('ler_recado', { p_id: id }); } catch (x) { r.lido_em = null; if (x.status === 401) { telaEntrar(false); avisar(x.message); return; } desenhar(); avisar(`Não salvou. ${x.status ? 'Tente de novo.' : x.message}`); }
 }
 
 function telaPlano() {
@@ -156,6 +219,10 @@ const ABAS = [
   ['evolucao', 'Evolução', '<path d="M4 18l5-6 4 3 7-9"/>', telaEvolucao]
 ];
 function desenhar() {
+  if (est.form) {
+    app.innerHTML = `<header class="topo"><button id="voltar" class="seta" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div><h1>Como foi a sua semana?</h1><span>Semana de ${br(est.semana)}</span></div></header><main class="corpo">${telaCheckin()}</main>`;
+    return;
+  }
   const foco = document.activeElement?.dataset?.item, rolagem = window.scrollY;
   const [, , , tela] = ABAS.find((a) => a[0] === est.tela);
   const titulo = { hoje: `Oi, ${est.eu.nome}!`, plano: 'Seu plano', evolucao: 'Sua evolução' }[est.tela];
@@ -168,10 +235,15 @@ function desenhar() {
 }
 app.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.aba) { est.tela = b.dataset.aba; desenhar(); window.scrollTo(0, 0); }
+  if (b.id === 'abrir-checkin') abrirCheckin();
+  else if (b.id === 'voltar') { est.form = null; desenhar(); }
+  else if (b.id === 'enviar-checkin') enviarCheckin(b);
+  else if (b.dataset.q) responder(b);
+  else if (b.dataset.lido) leuRecado(b.dataset.lido);
+  else if (b.dataset.aba) { est.tela = b.dataset.aba; desenhar(); window.scrollTo(0, 0); }
   else if (b.dataset.plano) { est.plano = +b.dataset.plano; desenhar(); }
   else if (b.dataset.item) marcar(b.dataset.item);
-  else if (b.id === 'sair' && confirm('Sair deste celular? Para voltar, use o seu número e a sua senha.')) { await N.sair(); est = { ...est, eu: null, d: null, em: null, marcas: new Set(), tela: 'hoje' }; telaEntrar(false); }
+  else if (b.id === 'sair' && confirm('Sair deste celular? Para voltar, use o seu número e a sua senha.')) { await N.sair(); est = { ...est, eu: null, d: null, em: null, checkin: null, form: null, recados: [], marcas: new Set(), tela: 'hoje' }; telaEntrar(false); }
 });
 
 // Ao voltar para o app: busca novidades e vira o dia.

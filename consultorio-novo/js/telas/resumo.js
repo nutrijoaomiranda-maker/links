@@ -2,7 +2,7 @@
 import { esc, br, fmt, brl, difDias } from '../util.js';
 import { janela } from '../ui.js';
 import * as M from '../modelo.js';
-import { textoMarcas } from '../appPaciente.js';
+import { textoMarcas, conectado, estado } from '../appPaciente.js';
 import { cartao, acoes as acoesApp } from './acesso.js';
 
 const DEVER = 'Dever de casa';
@@ -76,7 +76,7 @@ export function render(id) {
     </div>` : `<div class="pad"><span class="q">Sem pacote ativo.</span><div><a class="btn" href="#/financeiro/${id}">Abrir financeiro</a></div></div>`;
 
   const fbs = M.feedbacksDe(id).slice(0, 2);
-  const feeds = `<div class="pad list">${fbs.map((f) => `<div class="flex" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="q" style="min-width:42px;font-weight:700">${br(f.data)}</span><span style="white-space:pre-wrap">${esc(f.texto)}</span></div>`).join('') || '<span class="q">Nenhum feedback ainda. Cole as respostas na lista de pacientes.</span>'}</div>`;
+  const feeds = `<div class="pad list">${fbs.map((f) => `<div class="flex" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="q" style="min-width:42px;font-weight:700">${br(f.data)}</span><span style="white-space:pre-wrap">${esc(f.texto)}${f.semana ? `<br><span class="q">check-in do app · <a href="#/checkins/${esc(id)}">ver tudo</a></span>${conectado() && estado.pac[id] ? ` <button class="btn sm" data-a="recado" data-id="${esc(id)}">Responder</button>` : ''}` : ''}</span></div>`).join('') || '<span class="q">Nenhum feedback ainda. O check-in do app aparece aqui sozinho. As respostas do WhatsApp você cola na lista de pacientes.</span>'}</div>`;
 
   return `<div class="res">
     <div>${janela('Evolução do peso', evol, { dir: ps.length ? `${ps.length} pesage${ps.length === 1 ? 'm' : 'ns'} · <a href="#/pesagens/${id}">ver tudo</a>` : '' })}
