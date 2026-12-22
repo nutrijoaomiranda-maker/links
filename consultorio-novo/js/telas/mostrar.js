@@ -32,11 +32,12 @@ const seta = (d, bom, un, casas = 1) => {
   return `<span class="${cls}">${d > 0 ? '▲' : '▼'} ${fmt(Math.abs(d), casas)}${un ? ' ' + un : ''}</span>`;
 };
 
-function kpi(rot, serie, un, bom, unDelta) {
+function kpi(rot, serie, un, bom, unDelta, classe) {
   const pts = serie.filter((x) => Number.isFinite(x.v));
   if (!pts.length) return '';
-  const ult = pts.at(-1), pri = pts[0], ant = pts.at(-2);
+  const ult = pts.at(-1), pri = pts[0], ant = pts.at(-2), cl = classe ? classe(ult) : '';
   return `<div class="field kpi"><span class="h">${rot}</span><b class="num">${fmt(ult.v)}<small> ${un}</small></b>
+    ${cl ? `<span class="classe">${cl}</span>` : ''}
     ${pts.length > 1 ? `<span class="q">${seta(ult.v - pri.v, bom, unDelta)} desde ${br(pri.d)}</span>` : `<span class="q">${br(ult.d)}</span>`}
     ${ant && ant !== pri ? `<span class="q">${seta(ult.v - ant.v, bom, unDelta)} desde a anterior</span>` : ''}</div>`;
 }
@@ -67,7 +68,7 @@ export function render(id) {
 
   const serie = (f) => ps.map((x) => ({ d: x.data, v: f(x) }));
   const bom = ganhar(p) ? 1 : -1;
-  const kpis = [kpi('Peso', serie((x) => x.peso), 'kg', bom, 'kg'), kpi('IMC', serie((x) => M.imc(x.peso, alt(x))), '', bom, ''),
+  const kpis = [kpi('Peso', serie((x) => x.peso), 'kg', bom, 'kg'), kpi('IMC', serie((x) => M.imc(x.peso, alt(x))), '', bom, '', (x) => M.classeImc(x.v, p, x.d)),
     kpi('Gordura corporal', serie((x) => bioDe(x).gord), '%', -1, 'pontos'), kpi('Massa muscular', serie((x) => bioDe(x).mMusc), 'kg', 1, 'kg')].filter(Boolean);
 
   // Colunas: a primeira pesagem e as 4 mais recentes.

@@ -5,6 +5,7 @@ import { janela, toast } from '../ui.js';
 import { render as atualizar, abrirParaPaciente } from '../app.js';
 import * as M from '../modelo.js';
 import { graficos } from '../graficos.js';
+import { textoMarcas } from '../appPaciente.js';
 import { esqueleto, acoesEsqueleto } from './esqueleto.js';
 
 let organizar = false;
@@ -39,14 +40,14 @@ function cola(p, ant, c) {
   const fb = feeds.length ? `<div><h2 style="margin-bottom:6px">Dos feedbacks semanais</h2><ul class="cola">${feeds.map((x) => `<li><span class="q" style="min-width:42px">${br(x.d)}</span>${esc(x.t)}</li>`).join('')}</ul></div>` : '';
   if (!ant) return `<div><h2>Primeira consulta</h2><p style="margin:6px 0 0">${p.objetivo ? `Objetivo: <b>${esc(p.objetivo)}</b>.` : ''} ${(p.tags || []).length ? `Etiquetas: ${p.tags.map(esc).join(', ')}.` : ''}</p></div>${roteiro(p, c)}${fb}`;
   const g = M.pontosDe(ant);
-  const dever = g.filter((x) => x.cat === DEVER).map((x) => x.t);
+  const dever = g.filter((x) => x.cat === DEVER);
   const estrela = g.filter((x) => x.star && x.cat !== DEVER).map((x) => x.t);
   const st = c?.deverStatus || {};
   const ops = [['Cumpriu', 'ok'], ['Em parte', 'warn'], ['Não', 'bad']];
   return `
     <div><h2 style="margin-bottom:8px">Dever de casa combinado</h2>
-      ${dever.map((t) => `<div class="flex" style="padding:7px 0;border-bottom:1px dotted #808080"><span style="flex:1 1 220px;font-size:16px">${esc(t)}</span>
-        <span class="flex" style="gap:4px">${ops.map(([n, cl], k) => `<button class="btn sm ${st[t] === k ? `on ${cl}` : ''}" data-a="dever" data-t="${esc(t)}" data-k="${k}">${n}</button>`).join('')}</span></div>`).join('') || '<div class="q">Nenhum dever de casa marcado na consulta passada.</div>'}
+      ${dever.map((x) => { const t = x.t, m = textoMarcas(p.id, x, ant.data); return `<div class="flex" style="padding:7px 0;border-bottom:1px dotted #808080"><span style="flex:1 1 220px;font-size:16px">${esc(t)}${m ? `<br><span class="ok" style="font-size:13px">No app: ${m}</span>` : ''}</span>
+        <span class="flex" style="gap:4px">${ops.map(([n, cl], k) => `<button class="btn sm ${st[t] === k ? `on ${cl}` : ''}" data-a="dever" data-t="${esc(t)}" data-k="${k}">${n}</button>`).join('')}</span></div>`; }).join('') || '<div class="q">Nenhum dever de casa marcado na consulta passada.</div>'}
     </div>
     <div><h2 style="margin-bottom:6px">Para puxar o gancho</h2>
       <ul class="cola">${estrela.map((t) => `<li><span class="warn">★</span>${esc(t)}</li>`).join('') || '<li class="q">Nada com ★ na consulta passada.</li>'}</ul></div>

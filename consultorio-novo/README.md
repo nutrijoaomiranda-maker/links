@@ -23,6 +23,15 @@ Coloque essa pasta dentro do Google Drive ou do OneDrive para ter backup na nuve
 - **Planos e pagamentos**: recebido, a receber, pendentes e preços dos planos.
 - **PDF do paciente**: missões, destaques, evolução, plano alimentar e checklist, com a marca Shark Squad. Imprimir → Salvar como PDF.
 
+## App do paciente (pasta `paciente/`)
+
+O paciente entra pelo celular com um convite, cria a própria senha e vê só o que foi enviado para ele: dever de casa (que ele marca), refeições, plano, pesagens e próximo encontro.
+
+- `banco/instalar.sql`: tabelas e regras de acesso do Supabase. As instruções estão no começo do arquivo. Em Authentication, a opção "Confirm email" precisa ficar desligada, porque o login do paciente é o número do WhatsApp.
+- `paciente/config.js`: endereço do banco e chave **pública** (publishable). Vazio = o app do consultório esconde tudo sobre o app do paciente. A chave secreta nunca entra no código.
+- `js/appPaciente.js` e `js/telas/acesso.js`: convites, envio e busca das marcas no app do consultório.
+- Ao publicar, copie também a pasta `paciente/`. Se mudar arquivos dela, troque `VERSAO` em `paciente/sw.js`.
+
 ## Base de alimentos
 
 TACO 4ª ed. (NEPA/UNICAMP), via [marcelosanto/tabela_taco](https://github.com/marcelosanto/tabela_taco) (MIT). As medidas caseiras que vêm com o app são aproximadas: dá para corrigir e criar as suas dentro do app.

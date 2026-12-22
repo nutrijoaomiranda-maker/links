@@ -88,6 +88,18 @@ export const CIRC = [['cintura', 'Cintura'], ['abdomen', 'Abdômen'], ['quadril'
 export const DOBRAS = [['triceps', 'Tríceps'], ['biceps', 'Bíceps'], ['subesc', 'Subescapular'], ['suprail', 'Suprailíaca'], ['abd', 'Abdominal'], ['coxa', 'Coxa'], ['peit', 'Peitoral'], ['axilar', 'Axilar média']];
 export const imc = (peso, alt) => (peso > 0 && alt > 0 ? peso / ((alt / 100) ** 2) : NaN);
 
+// Classificação do IMC. Adultos (20 a 59 anos): OMS. A partir de 60: pontos de corte do Ministério da Saúde (SISVAN).
+// Menores de 20 e gestantes usam curvas próprias, então ficam sem classificação. Sem data de nascimento, vale a de adulto.
+// Usa o IMC com uma casa, o mesmo número que aparece na tela.
+export function classeImc(valor, p, data = hoje()) {
+  if (!Number.isFinite(valor) || p.condicao === 'gest') return '';
+  const v = Math.round(valor * 10) / 10;
+  const anos = p.nasc ? Number(data.slice(0, 4)) - Number(p.nasc.slice(0, 4)) - (data.slice(5) < p.nasc.slice(5) ? 1 : 0) : null;
+  if (anos != null && anos < 20) return '';
+  if (anos != null && anos >= 60) return v <= 22 ? 'Baixo peso' : v < 27 ? 'Peso adequado' : 'Sobrepeso';
+  return v < 18.5 ? 'Baixo peso' : v < 25 ? 'Peso adequado' : v < 30 ? 'Sobrepeso' : v < 35 ? 'Obesidade grau I' : v < 40 ? 'Obesidade grau II' : 'Obesidade grau III';
+}
+
 // Planejamentos de uma prescrição (ex.: dia sem treino, dia de treino). Converte o formato antigo (um plano só).
 export function planosDe(rx) {
   if (!rx) return [];

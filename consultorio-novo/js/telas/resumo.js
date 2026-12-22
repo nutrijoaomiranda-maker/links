@@ -2,6 +2,8 @@
 import { esc, br, fmt, brl, difDias } from '../util.js';
 import { janela } from '../ui.js';
 import * as M from '../modelo.js';
+import { textoMarcas } from '../appPaciente.js';
+import { cartao, acoes as acoesApp } from './acesso.js';
 
 const DEVER = 'Dever de casa';
 
@@ -56,10 +58,10 @@ export function render(id) {
 
   const passada = M.concluidas(id).at(-1);
   const g = M.pontosDe(passada);
-  const dever = g.filter((x) => x.cat === DEVER).map((x) => x.t);
+  const dever = g.filter((x) => x.cat === DEVER);
   const estrela = g.filter((x) => x.star && x.cat !== DEVER).map((x) => x.t);
   const prox = passada ? `<div class="pad" style="gap:12px">
-      <div><div class="lbl">Dever de casa</div><ul class="cola">${dever.map((t) => `<li><span class="q">○</span>${esc(t)}</li>`).join('') || '<li class="q">Nenhum dever de casa marcado.</li>'}</ul></div>
+      <div><div class="lbl">Dever de casa</div><ul class="cola">${dever.map((x) => { const m = textoMarcas(id, x); return `<li><span class="q">○</span><span>${esc(x.t)}${m ? `<br><span class="ok" style="font-size:13px">${m}</span>` : ''}</span></li>`; }).join('') || '<li class="q">Nenhum dever de casa marcado.</li>'}</ul></div>
       <div><div class="lbl">Para puxar o gancho</div><ul class="cola">${estrela.map((t) => `<li><span class="warn">★</span>${esc(t)}</li>`).join('') || '<li class="q">Nada com ★ na consulta passada.</li>'}</ul></div>
     </div>` : `<div class="pad"><span class="q">Primeira consulta: o roteiro de anamnese aparece quando você iniciar a consulta.</span></div>`;
 
@@ -80,8 +82,9 @@ export function render(id) {
     <div>${janela('Evolução do peso', evol, { dir: ps.length ? `${ps.length} pesage${ps.length === 1 ? 'm' : 'ns'} · <a href="#/pesagens/${id}">ver tudo</a>` : '' })}
       ${tabela ? janela('Últimas pesagens', tabela, { dir: `<a href="#/pesagens/${id}">+ Nova pesagem</a>` }) : ''}</div>
     <div>${janela('Para a próxima consulta', prox, { dir: passada ? `da consulta de ${br(passada.data)}` : '' })}
+      ${cartao(id)}
       ${janela('Plano', plano, { dir: `<a href="#/financeiro/${id}">detalhes</a>` })}
       ${janela('Feedbacks semanais', feeds, { dir: fbs.length ? `último em ${br(fbs[0].data)}` : '' })}</div>
   </div>`;
 }
-export const acoes = () => ({});
+export const acoes = () => acoesApp();

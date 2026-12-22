@@ -11,11 +11,11 @@ const ROTULO = { Positivo: 'Ponto positivo', Negativo: 'Ponto de atenção' };
 const LETRA = 'ABCDEFGHIJ';
 
 // Consulta que vai para o PDF: a de hoje (se já tem anotação) ou a última concluída.
-function consultaBase(id) {
+export function consultaBase(id) {
   const l = M.consultasDe(id);
   return l.find((c) => !c.concluida && c.notas?.trim()) || l.filter((c) => c.concluida).at(-1) || null;
 }
-function prescricao(id) {
+export function prescricao(id) {
   return S.db.prescricoes.filter((p) => p.pacienteId === id).sort((a, b) => a.data.localeCompare(b.data) || a.criadoEm - b.criadoEm).at(-1);
 }
 const nomeAlimento = (a) => {
@@ -105,7 +105,7 @@ function evolucao(p) {
 }
 
 // Vegetais A e B: botão na refeição ou observação que fala deles.
-const temVeg = (r) => r.vegAB || /grupos?\s*a\b|\ba\s+e\s+b\b/i.test(r.obs || '');
+export const temVeg = (r) => r.vegAB || /grupos?\s*a\b|\ba\s+e\s+b\b/i.test(r.obs || '');
 function listaVeg() {
   const c = S.db.config;
   return `<section class="card bloco"><h2>Vegetais à vontade <small>baixíssimas calorias: use sem pesar</small></h2>

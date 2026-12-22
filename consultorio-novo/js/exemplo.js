@@ -7,7 +7,7 @@ export function exemplo() {
   const pac = (id, nome, plano, ini, extra = {}) => {
     const pl = d.config.planos.find((x) => x.id === plano);
     const { fim, datas } = agendaPacote(ini, pl.meses, pl.encontros, pl.regra30);
-    const p = { id, nome, apelido: '', genero: 'F', nasc: '1992-05-10', cpf: '', tel: '31999990000', email: '', condicao: 'nao', tags: [], objetivo: 'reduzir gordura', altura: 165, ativo: true, criadoEm: ini,
+    const p = { id, nome, apelido: '', genero: 'F', nasc: '1992-05-10', cpf: '', tel: `3199999000${d.pacientes.length}`, email: '', condicao: 'nao', tags: [], objetivo: 'reduzir gordura', altura: 165, ativo: true, criadoEm: ini,
       pacote: { id: 'pk-' + id, tipo: pl.id, nome: pl.nome, meses: pl.meses, encontros: pl.encontros, valor: pl.valor, inicio: ini, fim, forma: 'pix', parcelas: 1, agenda: datas.map((x, i) => ({ data: x, hora: '', feita: i === 0 && x < h })) }, ...extra };
     d.pacientes.push(p); return p;
   };
