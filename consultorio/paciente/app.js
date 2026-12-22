@@ -29,6 +29,9 @@ let relogio;
 function avisar(t) { const el = document.getElementById('aviso'); el.textContent = t; clearTimeout(relogio); relogio = setTimeout(() => (el.textContent = ''), 4000); }
 
 // ---------- entrada ----------
+// Lembra neste aparelho que já existe senha, para não pedir o código do convite de novo.
+const JA = 'shark-paciente-ja', lembrar = (k) => { try { localStorage.setItem(k, '1'); } catch { /* sem espaço */ } }, lembra = (k) => { try { return !!localStorage.getItem(k); } catch { return false; } };
+const peloIcone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const senha = (nova) => `<label for="senha">${nova ? 'Crie uma senha só sua' : 'Senha'}</label><div class="ver"><input id="senha" name="senha" type="password" autocomplete="${nova ? 'new-password' : 'current-password'}" ${nova ? 'minlength="8" aria-describedby="dica"' : ''} required><button type="button" id="ver" aria-pressed="false">Mostrar</button></div>${nova ? '<span class="q" id="dica">Use 8 ou mais caracteres.</span>' : ''}`;
 
 function telaEntrar(primeira, codigo = '') {
@@ -64,11 +67,11 @@ function telaEntrar(primeira, codigo = '') {
     try {
       if (primeira) {
         const c = await N.funcaoAberta('preparar_convite', { p_codigo: f.codigo.value });
-        if (!c.ok) return falha(c.motivo === 'espere' ? 'Muitas tentativas agora. Espere uma hora e tente de novo.' : 'Este código não vale mais ou foi digitado errado. Confira a mensagem ou peça outro.');
+        if (!c.ok) return falha(c.motivo === 'espere' ? 'Muitas tentativas agora. Espere uma hora e tente de novo.' : 'Este código já foi usado, venceu ou foi digitado errado. Se você já criou a sua senha, toque em “Já tenho senha”, aqui embaixo.');
         await N.criarConta(c.email, f.senha.value, { codigo: f.codigo.value, aceite: ACEITE });
       } else await N.entrar(emailDoNumero(f.tel.value), f.senha.value);
       history.replaceState(null, '', location.pathname);
-      est.tela = 'hoje'; await carregar(true);
+      lembrar(JA); est.tela = 'hoje'; await carregar(true);
     } catch (x) {
       falha(x.codigo === 'invalid_credentials' ? 'Número ou senha não conferem.' : x.codigo === 'weak_password' ? 'Essa senha é fácil demais. Escolha outra.' : x.status === 429 ? 'Muitas tentativas. Espere alguns minutos.' : x.status === 0 && !x.codigo ? x.message : 'Não consegui entrar agora. Tente de novo ou fale com o seu nutricionista.');
     } finally { bt.disabled = false; bt.textContent = rotulo; }
@@ -84,7 +87,7 @@ async function carregar(primeira) {
     const talvez = (consulta) => N.ler(consulta).catch((e) => { if (e.status === 404) return null; throw e; });
     const [eu, lib, ms, cs, rs] = await Promise.all([N.ler('pacientes?select=id,nome'), N.ler('liberado?select=dados,enviado_em'), N.lerTudo(`marcas?select=item,dia&dia=gte.${desde}&order=dia,item`),
       talvez(`checkins?select=respostas&semana=eq.${semana || desde}`), talvez('recados?select=id,texto,criado_em,lido_em&order=criado_em.desc&limit=6')]);
-    if (!eu.length) { await N.sair(); telaEntrar(true); avisar('Este acesso foi encerrado. Peça um convite novo ao seu nutricionista.'); return; }
+    if (!eu.length) { await N.sair(); telaEntrar(true, convite); avisar('Este acesso foi encerrado. Peça um convite novo ao seu nutricionista.'); return; }
     Object.assign(est, { eu: eu[0], d: lib[0]?.dados || null, em: lib[0]?.enviado_em || null, semana, comCheckin: !!cs, checkin: (semana && cs?.[0]) || null, recados: rs || [], dia: hoje(), marcas: new Set(ms.map((m) => chaveMarca(m.item, m.dia))) });
     if (est.plano >= (est.d?.planos?.length || 0)) est.plano = 0;
     if (!est.form) desenhar(); // não apaga o que está sendo escrito no check-in
@@ -120,13 +123,27 @@ const lista = (itens, sub) => `<div class="cartao">${itens.map((x) => `<button c
 
 function telaHoje() {
   const { d } = est, p = d.proximo?.data >= est.dia ? d.proximo : null, dever = d.dever || [], refs = d.refeicoes || [];
-  return `${cartaoRecados()}${p ? `<div class="prox"><div><small>Próximo encontro</small><b>${br(p.data)}, ${meioDia(p.data).toLocaleDateString('pt-BR', { weekday: 'long' }).replace('-feira', '')}${p.hora ? `, às ${esc(p.hora.replace(':00', 'h').replace(':', 'h'))}` : ''}</b></div>${d.consulta ? `<span>Consulta ${d.consulta.n} de ${d.consulta.de}</span>` : ''}</div>` : ''}
+  return `${cartaoRecados()}${cartaoIcone()}${p ? `<div class="prox"><div><small>Próximo encontro</small><b>${br(p.data)}, ${meioDia(p.data).toLocaleDateString('pt-BR', { weekday: 'long' }).replace('-feira', '')}${p.hora ? `, às ${esc(p.hora.replace(':00', 'h').replace(':', 'h'))}` : ''}</b></div>${d.consulta ? `<span>Consulta ${d.consulta.n} de ${d.consulta.de}</span>` : ''}</div>` : ''}
     ${cartaoCheckin()}
     <section><div class="linha"><h2>Dever de casa de hoje</h2>${dever.length ? `<b>${dever.filter((x) => feito(x.id)).length} de ${dever.length}</b>` : ''}</div>
       ${dever.length ? lista(dever, (x) => naSemana(x.id)) : '<div class="vazio">Nenhum dever de casa por enquanto.</div>'}</section>
     ${refs.length ? `<section><h2>Refeições de hoje</h2>${lista(refs, (x) => x.hora)}</section>` : ''}
     <p class="q">Marque só o que você fez hoje. As marcas aparecem para o seu nutricionista.</p>
     ${recadosLidos()}`;
+}
+
+// ---------- ícone na tela inicial ----------
+let instalar = null; // convite do próprio Android/Chrome para instalar, quando ele oferece
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); instalar = e; if (est.eu && !est.form && est.tela === 'hoje') desenhar(); });
+window.addEventListener('appinstalled', () => { lembrar('shark-paciente-icone'); instalar = null; if (est.eu && !est.form) desenhar(); });
+function cartaoIcone() {
+  if (peloIcone() || lembra('shark-paciente-icone')) return '';
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  return `<div class="cartao pad"><h2>Deixe o app na sua tela inicial</h2>
+    ${instalar ? '<p>Ele fica com ícone, igual aos outros aplicativos.</p><button class="forte" id="por-icone">Colocar na tela inicial</button>'
+      : ios ? '<p>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima) e depois em <b>Adicionar à Tela de Início</b>.</p><p class="q">Na primeira vez pelo ícone, entre com o seu número e a sua senha.</p>'
+        : '<p>Abra o menu do navegador (os três pontinhos) e toque em <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.</p>'}
+    <button class="fraco" id="sem-icone">Já fiz ou não quero</button></div>`;
 }
 
 // ---------- recados e check-in ----------
@@ -235,7 +252,9 @@ function desenhar() {
 }
 app.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.id === 'abrir-checkin') abrirCheckin();
+  if (b.id === 'sem-icone') { lembrar('shark-paciente-icone'); desenhar(); }
+  else if (b.id === 'por-icone') { const i = instalar; instalar = null; i.prompt(); await i.userChoice; desenhar(); }
+  else if (b.id === 'abrir-checkin') abrirCheckin();
   else if (b.id === 'voltar') { est.form = null; desenhar(); }
   else if (b.id === 'enviar-checkin') enviarCheckin(b);
   else if (b.dataset.q) responder(b);
@@ -249,9 +268,10 @@ app.addEventListener('click', async (e) => {
 // Ao voltar para o app: busca novidades e vira o dia.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && est.eu && N.sessao() && !ocupados.size) carregar(); });
 
-const convite = new URLSearchParams(location.hash.slice(1)).get('convite');
+const convite = (new URLSearchParams(location.hash.slice(1)).get('convite') || '').slice(0, 12);
+if (N.sessao()) lembrar(JA);
 if (!configurado()) app.innerHTML = '<p class="carregando">O app ainda está sendo preparado.</p>';
-else if (convite) telaEntrar(true, convite.slice(0, 12));
-else if (N.sessao()) carregar(true);
-else telaEntrar(true);
+else if (N.sessao()) { if (convite) history.replaceState(null, '', location.pathname); carregar(true); } // já entrou: o link do convite só abre o app
+else if (convite) telaEntrar(true, convite); // pode ser convite novo de quem esqueceu a senha
+else telaEntrar(!lembra(JA) && !peloIcone());
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

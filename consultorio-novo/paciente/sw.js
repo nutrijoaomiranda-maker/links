@@ -1,5 +1,5 @@
 // Guarda só a "casca" do app para abrir rápido. Dados do paciente nunca entram aqui.
-const VERSAO = 'casca-2';
+const VERSAO = 'casca-3';
 const CASCA = ['./', 'index.html', 'app.css', 'app.js', 'nuvem.js', 'perguntas.js', 'config.js', 'logo.svg', 'fonte.woff2', 'manifest.webmanifest', 'icone-192.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(CASCA)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('casca-') && k !== VERSAO).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
