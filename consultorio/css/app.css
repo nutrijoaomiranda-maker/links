@@ -108,7 +108,7 @@ table.t{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 .modal{position:fixed;inset:0;background:rgba(10,22,40,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
 .modal>.win{width:min(680px,100%);max-height:92vh;overflow:auto;border:0;box-shadow:0 24px 60px rgba(10,22,40,.3)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;border:0;background:transparent}
-.toast .note{background:var(--marinho);color:#fff;border:0;border-radius:12px;font-weight:600;box-shadow:0 10px 30px rgba(10,22,40,.3)}
+.toast.win>.note.pad{background:var(--marinho);color:#fff;border:0;border-radius:12px;font-weight:600;box-shadow:0 10px 30px rgba(10,22,40,.3)}
 .hide{display:none!important}
 .stars button{min-width:32px}
 @media(max-width:600px){h1{font-size:22px}.t td,.t th{padding:7px}}

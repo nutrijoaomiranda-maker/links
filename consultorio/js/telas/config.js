@@ -46,11 +46,12 @@ export function render() {
         ${ta('msgFeedback', 'Pedido de feedback (segunda-feira)', '{nome} vira o primeiro nome ou apelido do paciente.')}
         ${ta('msgResgate', 'Resgate de paciente sumido', '')}
         ${ta('msgCobranca', 'Cobrança', '{descricao} e {valor} viram o pagamento.')}
+        ${ta('msgConvite', 'Convite do app do paciente', '{link} e {codigo} são preenchidos sozinhos. Não tire os dois.')}
         <label class="flex">Mostrar em “Para resgatar” quem está sem retorno há <input class="field" data-ch="dias" value="${c.resgateDias}" inputmode="numeric" style="width:70px"> dias</label>
       </div>`)}
     </div>
     <div class="side">${janela('Como funciona', `<div class="pad note" style="margin-top:3px;font-size:14px">
-      <span>O app é só a “casca”: fica no GitHub e abre no navegador. Os dados dos pacientes nunca saem do seu computador.</span>
+      <span>O app é só a “casca”: fica no GitHub e abre no navegador. Os dados dos pacientes ficam no seu computador. Para a internet só vai o que você enviar em “App do paciente”.</span>
       <span>Tudo salva sozinho, meio segundo depois de cada mudança. Veja na barra azul lá em cima: “salvo às …”.</span>
       <span>Use sempre o <b>Chrome</b> ou o <b>Edge</b>, no mesmo computador. Na primeira vez de cada dia o navegador pode pedir um clique para liberar a pasta.</span>
       <span>Perdeu algo? Restaure uma cópia da pasta <code>backups</code> pelo botão “Restaurar de uma cópia…”.</span>

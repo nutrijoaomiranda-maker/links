@@ -1,5 +1,5 @@
 // Liga tudo: escolhe a tela pelo endereço (#/consulta/ID), desenha o menu e mostra se está salvo.
-import { S, iniciar, escolherPasta, reconectar, abrirTeste, temPasta, aoMudarStatus } from './store.js';
+import { S, iniciar, escolherPasta, reconectar, abrirTeste, temPasta, aoMudarStatus, AREA_TESTE } from './store.js';
 import { ligar, modal, toast } from './ui.js';
 import { esc } from './util.js';
 import { exemplo } from './exemplo.js';
@@ -17,10 +17,12 @@ import * as resumo from './telas/resumo.js';
 import * as consultas from './telas/consultas.js';
 import * as anamnese from './telas/anamnese.js';
 import * as financeiro from './telas/financeiro.js';
+import * as acesso from './telas/acesso.js';
+import { configurado, buscar } from './appPaciente.js';
 import { cabecalho, ABA_DA_TELA } from './telas/paciente.js';
 import * as M from './modelo.js';
 
-const telas = { pacientes, agenda, cadastro, consulta, pesagens, prescricao, planos, config, pdf, mostrar, resumo, consultas, anamnese, financeiro };
+const telas = { pacientes, agenda, cadastro, consulta, pesagens, prescricao, planos, config, pdf, mostrar, resumo, consultas, anamnese, financeiro, acesso };
 const view = document.getElementById('view');
 const nav = document.getElementById('nav');
 let atual = null, ultimaTela = '';
@@ -34,6 +36,7 @@ const ICONES = {
   pacientes: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-4-5.5"/>',
   agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   financeiro: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',
+  acesso: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
   config: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'
 };
 
@@ -45,6 +48,7 @@ function menu(nome) {
     b('#/pacientes', 'Pacientes', doPaciente, 'pacientes'),
     b('#/agenda', 'Agenda', nome === 'agenda', 'agenda'),
     b('#/planos', 'Financeiro', nome === 'planos', 'financeiro'),
+    configurado() ? b('#/acesso', 'App do paciente', nome === 'acesso', 'acesso') : '',
     '<span class="sp"></span>',
     b('#/config', 'Configurações', nome === 'config', 'config')
   ].join('');
@@ -82,7 +86,7 @@ function boasVindas(situacao) {
   view.innerHTML = `
   <div class="row"><section class="win grow"><div class="bar"><span>Bem-vinda ao seu consultório</span></div><div class="pad" style="padding:16px 18px;gap:12px">
     <h1>Onde guardar os dados?</h1>
-    <p style="margin:0">Os dados dos pacientes ficam <b>só no seu computador</b>, num arquivo <code>dados.json</code> dentro de uma pasta que você escolhe. Nada vai para a internet.</p>
+    <p style="margin:0">Os dados dos pacientes ficam <b>só no seu computador</b>, num arquivo <code>dados.json</code> dentro de uma pasta que você escolhe. Para a internet só vai o que você enviar ao app do paciente.</p>
     <p style="margin:0"><b>Dica:</b> crie uma pasta chamada <i>Consultório</i> dentro do <b>Google Drive</b> ou do <b>OneDrive</b> no seu computador. Assim você ganha backup na nuvem de graça. O app também guarda uma cópia por dia na subpasta <code>backups</code> (as últimas 30).</p>
     ${situacao === 'permissao' ? `<div class="note pad"><b>Sua pasta “${esc(S.pasta)}” já está escolhida.</b> O navegador só pede um clique para liberar o acesso de novo.<div><button class="btn strong" data-a="reconectar">Abrir minha pasta</button></div></div>` : ''}
     ${suporte ? `<div class="flex"><button class="btn strong" data-a="escolher">${situacao === 'permissao' ? 'Escolher outra pasta' : 'Escolher pasta'}</button></div>`
@@ -111,4 +115,7 @@ if (location.hash.startsWith('#/mostrar') && daAbaPrincipal()) {
   const atualizarVitrine = () => { if (S.modo === 'vitrine' && daAbaPrincipal()) render(); };
   window.addEventListener('focus', atualizarVitrine);
   window.addEventListener('consultorio:atualizar-vitrine', atualizarVitrine);
-} else iniciar().then((r) => (r === 'ok' ? render() : boasVindas(r)));
+} else iniciar().then((r) => {
+  if (AREA_TESTE) { document.getElementById('titulo').textContent = 'Versão de teste'; if (r !== 'ok') { abrirTeste(exemplo()); r = 'ok'; } }
+  if (r === 'ok') { render(); buscar(); } else boasVindas(r);
+});

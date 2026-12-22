@@ -1,10 +1,13 @@
 // Onde os dados moram.
 // Modo "pasta": um arquivo dados.json numa pasta do computador (de preferência dentro do Google Drive ou OneDrive),
 // com cópias diárias em backups/. Modo "teste": tudo fica só neste navegador (localStorage).
-// Nada de dado de paciente vai para a internet nem para o GitHub.
+// Nada de dado de paciente vai para o GitHub. Para a internet só vai o que for enviado em "App do paciente" (js/appPaciente.js).
 import { hoje } from './util.js';
 
 export const S = { db: null, modo: null, dir: null, pasta: '', salvoEm: null, erro: null, pendente: false };
+// Área de teste (sharksquad.com.br/consultorio-novo): guarda tudo separado do app oficial e nunca abre a pasta de verdade.
+export const AREA_TESTE = /\/consultorio-novo\//.test(location.pathname);
+const GAVETA = AREA_TESTE ? 'consultorio-novo' : 'consultorio';
 const ouvintes = new Set();
 export const aoMudarStatus = (fn) => ouvintes.add(fn);
 const avisar = () => ouvintes.forEach((f) => f(S));
@@ -13,11 +16,13 @@ export const MSG_FEEDBACK = 'Oi, {nome}! Tudo bem? Como foi a sua semana? Me con
 export const MSG_RESGATE = 'Oi, {nome}! Tudo bem? Estava pensando em você e lembrei do nosso acompanhamento. Como você está? Se quiser retomar, me chama que a gente organiza um novo plano juntas. 💛';
 export const MSG_COBRANCA = 'Oi, {nome}! Tudo bem? Passando para lembrar do pagamento do seu acompanhamento: {descricao}, {valor}. Qualquer dúvida é só me chamar. 💛';
 
+export const MSG_CONVITE = 'Oi, {nome}! O seu app da Shark Squad está pronto. 💙\n\n1. Abra: {link}\n2. Confira o código {codigo} e crie uma senha só sua\n\nO código vale uma vez, por 7 dias. Depois você entra com o seu número de WhatsApp e a sua senha.';
+
 export function vazio() {
   return {
     versao: 1,
     config: {
-      msgFeedback: MSG_FEEDBACK, msgResgate: MSG_RESGATE, msgCobranca: MSG_COBRANCA, resgateDias: 30,
+      msgFeedback: MSG_FEEDBACK, msgResgate: MSG_RESGATE, msgCobranca: MSG_COBRANCA, msgConvite: MSG_CONVITE, resgateDias: 30,
       planos: [
         { id: 'tri', nome: 'Trimestral', meses: 3, encontros: 3, valor: 840, regra30: true },
         { id: 'sem', nome: 'Semestral', meses: 6, encontros: 4, valor: 1400 },
@@ -31,7 +36,7 @@ export function vazio() {
       vegB: 'Abóbora, alcachofra, beterraba, cebola, cenoura, chuchu, couve-de-bruxelas, ervilha fresca, nabo, quiabo, vagem'
     },
     pacientes: [], consultas: [], pesagens: [], feedbacks: [], feedbackEnvios: {},
-    prescricoes: [], meusAlimentos: [], minhasMedidas: {}, pagamentos: []
+    prescricoes: [], meusAlimentos: [], minhasMedidas: {}, pagamentos: [], app: {}
   };
 }
 
@@ -46,7 +51,7 @@ function completar(d) {
 // ---------- IndexedDB: guarda a "chave" da pasta escolhida ----------
 function idb() {
   return new Promise((ok, erro) => {
-    const r = indexedDB.open('consultorio', 1);
+    const r = indexedDB.open(GAVETA, 1);
     r.onupgradeneeded = () => r.result.createObjectStore('kv');
     r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error);
   });
@@ -60,11 +65,11 @@ async function kv(op, chave, valor) {
   });
 }
 
-export const temPasta = () => 'showDirectoryPicker' in window;
+export const temPasta = () => !AREA_TESTE && 'showDirectoryPicker' in window;
 
 // Retorna 'ok', 'permissao' (precisa de um clique para liberar a pasta) ou 'escolher'.
 export async function iniciar() {
-  if (localStorage.getItem('consultorio-modo') === 'teste') { abrirTeste(); return 'ok'; }
+  if (localStorage.getItem(`${GAVETA}-modo`) === 'teste') { abrirTeste(); return 'ok'; }
   if (!temPasta()) return 'escolher';
   try {
     const h = await kv('get', 'pasta');
@@ -78,7 +83,7 @@ export async function iniciar() {
 export async function escolherPasta() {
   const h = await window.showDirectoryPicker({ id: 'consultorio', mode: 'readwrite' });
   await kv('put', 'pasta', h);
-  localStorage.removeItem('consultorio-modo');
+  localStorage.removeItem(`${GAVETA}-modo`);
   await abrirPasta(h);
 }
 
@@ -103,15 +108,15 @@ async function abrirPasta(h) {
 
 export function abrirTeste(dados) {
   S.modo = 'teste'; S.pasta = '';
-  localStorage.setItem('consultorio-modo', 'teste');
-  if (dados) localStorage.setItem('consultorio-dados', JSON.stringify(dados));
-  const txt = localStorage.getItem('consultorio-dados');
+  localStorage.setItem(`${GAVETA}-modo`, 'teste');
+  if (dados) localStorage.setItem(`${GAVETA}-dados`, JSON.stringify(dados));
+  const txt = localStorage.getItem(`${GAVETA}-dados`);
   S.db = completar(txt ? JSON.parse(txt) : vazio());
   avisar();
 }
 
 export function sairDoTeste() {
-  localStorage.removeItem('consultorio-modo');
+  localStorage.removeItem(`${GAVETA}-modo`);
   S.db = null; S.modo = null;
 }
 
@@ -133,7 +138,7 @@ async function backupDiario(txt) {
 
 async function escrever() {
   const txt = JSON.stringify(S.db);
-  if (S.modo === 'teste') localStorage.setItem('consultorio-dados', txt);
+  if (S.modo === 'teste') localStorage.setItem(`${GAVETA}-dados`, txt);
   else {
     const w = await (await S.dir.getFileHandle('dados.json', { create: true })).createWritable();
     await w.write(txt); await w.close();
