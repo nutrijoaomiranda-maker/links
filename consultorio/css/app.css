@@ -160,6 +160,7 @@ body.vitrine .body{padding-top:24px;gap:18px;max-width:1240px;margin:0 auto;widt
 .vit-kpis .kpi b{font-size:44px}.vit-kpis .kpi b small{font-size:22px}
 .kpi .bom{color:var(--ok)}.kpi .ruim{color:var(--bad)}.kpi .neutro{color:var(--cinza)}
 .kpi .q{font-size:14px}
+.vit-kpis .kpi .classe{align-self:flex-start;margin:2px 0 4px;padding:4px 12px;border-radius:999px;background:var(--azulclaro);color:var(--marinho);font:700 15px/1.4 var(--ui)}
 table.mostra td,table.mostra th{font-size:16px;padding:9px 14px}
 table.mostra th{font-size:12px}
 table.mostra td small{font-size:12px;color:var(--cinza)}
