@@ -55,3 +55,17 @@ form label.aceite{flex-direction:row;gap:12px;font-weight:400;align-items:flex-s
 .link{border:0;background:transparent;color:#fff;text-decoration:underline;text-underline-offset:4px;min-height:44px;font-weight:600;padding:0;text-align:left}
 .erro{color:var(--ruim);font-size:14px;font-weight:600}.erro:empty{display:none}
 #aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));width:min(480px,calc(100% - 40px));background:var(--marinho);color:#fff;border-radius:12px;padding:14px 16px;font-size:14px;font-weight:600;box-shadow:0 8px 20px rgba(10,22,40,.28)}#aviso:empty{display:none}
+/* check-in e recados */
+.topo .seta{border:0;padding:0;width:44px;margin-left:-10px;display:flex;align-items:center;justify-content:center}
+.checkin{border:2px solid var(--azul)}
+.recado{background:var(--claro);border-color:#B9D2FF}.recado p,.antigo p{white-space:pre-wrap;overflow-wrap:anywhere}
+.fraco{min-height:46px;border:1px solid var(--borda2);border-radius:12px;background:#fff;font-weight:700;padding:0 18px}
+.texto{border:0;background:none;padding:0 4px;min-height:44px;color:var(--azul2);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+fieldset{margin:0}fieldset:focus{outline:2px solid var(--ruim)}legend{float:left;font-size:17px;font-weight:800;color:var(--marinho);padding:0}
+.opcoes{clear:both;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.opcoes.notas{grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}.opcoes.vezes{grid-template-columns:repeat(4,1fr);gap:6px}.opcoes.notas button,.opcoes.vezes button{padding:0;min-height:46px;font-weight:700}
+legend .q{font-weight:400;display:block}
+.opcoes button{min-height:50px;border:1px solid var(--borda2);border-radius:12px;background:#fff;font-weight:600;padding:6px 10px}
+.opcoes button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff}
+textarea{font:inherit;font-size:16px;color:inherit;width:100%;border:1px solid var(--borda2);border-radius:12px;padding:12px 14px;resize:vertical}
+summary{padding:14px 16px;font-weight:700;cursor:pointer}.antigo{padding:10px 16px;border-top:1px solid #EEF1F5}

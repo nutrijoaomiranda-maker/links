@@ -2,13 +2,14 @@
 // Toda tela de um paciente aparece embaixo deste cabeçalho.
 import { esc, br, idade, telLink, semana, diaSemana } from '../util.js';
 import * as M from '../modelo.js';
+import { configurado } from '../appPaciente.js';
 
-export const ABAS = [
-  ['resumo', 'Resumo'], ['consultas', 'Consultas'], ['pesagens', 'Evolução'],
+const ABAS = [
+  ['resumo', 'Resumo'], ['consultas', 'Consultas'], ['checkins', 'Check-ins'], ['pesagens', 'Evolução'],
   ['prescricao', 'Plano alimentar'], ['anamnese', 'Anamnese'], ['financeiro', 'Financeiro']
 ];
 // Telas que mostram o cabeçalho, e qual aba fica marcada em cada uma.
-export const ABA_DA_TELA = { resumo: 'resumo', consultas: 'consultas', consulta: 'consulta', pesagens: 'pesagens', prescricao: 'prescricao', anamnese: 'anamnese', cadastro: 'anamnese', financeiro: 'financeiro', pdf: '' };
+export const ABA_DA_TELA = { resumo: 'resumo', consultas: 'consultas', consulta: 'consulta', checkins: 'checkins', pesagens: 'pesagens', prescricao: 'prescricao', anamnese: 'anamnese', cadastro: 'anamnese', financeiro: 'financeiro', pdf: '' };
 
 const iniciais = (n) => (n || '?').split(/\s+/).filter(Boolean).map((x) => x[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase();
 const SETA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
@@ -35,6 +36,6 @@ export function cabecalho(p, tela) {
   </header>
   <nav class="abas" aria-label="Abas do paciente">
     ${emConsulta ? `<a class="consulta-on" href="#/consulta/${p.id}" aria-current="page">Consulta de hoje</a>` : ''}
-    ${ABAS.map(([t, n]) => `<a href="#/${t}/${p.id}" class="${aba === t ? 'on' : ''}" ${aba === t ? 'aria-current="page"' : ''}>${n}</a>`).join('')}
+    ${ABAS.filter(([t]) => t !== 'checkins' || configurado()).map(([t, n]) => `<a href="#/${t}/${p.id}" class="${aba === t ? 'on' : ''}" ${aba === t ? 'aria-current="page"' : ''}>${n}</a>`).join('')}
   </nav>`;
 }

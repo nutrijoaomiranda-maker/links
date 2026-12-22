@@ -4,6 +4,8 @@ import { esc, hoje, br, segundaDaSemana, telLink, uid } from '../util.js';
 import { janela, modal, toast } from '../ui.js';
 import { render as atualizar } from '../app.js';
 import * as M from '../modelo.js';
+import { checkinDe } from '../appPaciente.js';
+import { garantir, janelaRecado } from './acesso.js';
 
 let filtro = 0;
 const semanaAtual = () => segundaDaSemana(hoje());
@@ -11,16 +13,17 @@ const envio = (id) => (S.db.feedbackEnvios[semanaAtual()] ||= {})[id] ||= {};
 
 
 export function render() {
+  garantir();
   const lista = M.ativos();
   const linhas = lista.map((p) => {
     const prox = M.textoProximo(p), pg = M.situacaoPagamento(p), fb = M.textoFeedback(p);
-    const semFb = !M.feedbacksDe(p.id).some((f) => f.data >= semanaAtual()) && !envio(p.id).respondeu;
+    const semFb = !M.feedbacksDe(p.id).some((f) => f.data >= semanaAtual()) && !envio(p.id).respondeu && !checkinDe(p.id, semanaAtual());
     return { p, prox, pg, fb, semana: prox.semana, semFb };
   });
   const abas = [['Todos ativos', () => true], ['Retorno esta semana', (r) => r.semana], ['Sem feedback', (r) => r.semFb]];
   const vis = linhas.filter(abas[filtro][1]);
   const env = S.db.feedbackEnvios[semanaAtual()] || {};
-  const nEnv = lista.filter((p) => env[p.id]?.enviado).length, nResp = lista.filter((p) => env[p.id]?.respondeu).length;
+  const nEnv = lista.filter((p) => env[p.id]?.enviado).length, nResp = lista.filter((p) => env[p.id]?.respondeu || checkinDe(p.id, semanaAtual())).length;
   const resg = M.paraResgatar();
 
   return `
@@ -52,7 +55,7 @@ export function render() {
         ${lista.map((p) => { const e = env[p.id] || {}; return `<div class="field flex" style="padding:4px 6px 4px 10px">
           <span style="flex:1 1 90px">${esc(p.nome)}</span>
           <button class="btn sm ${e.enviado ? 'on ok' : ''}" data-a="whats" data-id="${p.id}">${e.enviado ? 'Enviado' : 'WhatsApp ↗'}</button>
-          <button class="btn sm ${e.respondeu ? 'on' : ''}" data-a="colar" data-id="${p.id}" style="${e.respondeu ? 'color:var(--navy)' : ''}">${e.respondeu ? 'Respondeu' : 'Colar resposta'}</button></div>`; }).join('') || '<div class="q">Sem pacientes ativos.</div>'}
+          ${checkinDe(p.id, semanaAtual()) ? `<button class="btn sm on ok" data-a="recado" data-id="${p.id}" title="Ver o check-in e responder">Fez check-in</button>` : ''}<button class="btn sm ${e.respondeu ? 'on' : ''}" data-a="colar" data-id="${p.id}" style="${e.respondeu ? 'color:var(--navy)' : ''}">${e.respondeu ? 'Respondeu' : 'Colar resposta'}</button></div>`; }).join('') || '<div class="q">Sem pacientes ativos.</div>'}
         <p class="q" style="margin:4px 2px 0">“WhatsApp” abre o WhatsApp Web numa aba nova, já com a sua mensagem (dá para mudar o texto em “Configurações”). Clicar de novo em “Enviado” desfaz. “Colar resposta”: você cola o que o paciente mandou e marca os pontos que vão para a cola da consulta.</p>
       </div>`, { dir: `semana de ${br(semanaAtual())}` })}
       ${janela('Para resgatar', `<div class="pad note" style="margin-top:3px;gap:0">
@@ -104,6 +107,7 @@ export function acoes() {
       if (e.enviado) { e.enviado = false; } else { window.open(telLink(p.tel, M.msg(S.db.config.msgFeedback, p)), '_blank'); e.enviado = true; }
       salvar(); atualizar();
     },
+    recado: (el) => janelaRecado(el.dataset.id),
     colar: (el) => colarResposta(el.dataset.id),
     resgatar: (el) => { const p = M.paciente(el.dataset.id); window.open(telLink(p.tel, M.msg(S.db.config.msgResgate, p)), '_blank'); },
     ignorar: (el) => { const p = M.paciente(el.dataset.id); p.resgateIgnorado = hoje(); salvar(); atualizar(); toast(`${p.nome} saiu da lista de resgate.`); }

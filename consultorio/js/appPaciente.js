@@ -1,4 +1,4 @@
-// Ligação com o app do paciente: o que sai daqui (só o liberado) e o que volta (as marcas do dever de casa).
+// Ligação com o app do paciente: o que sai daqui (só o liberado) e o que volta (marcas do dever de casa e check-in da semana).
 import { S, salvar } from './store.js';
 import { hoje, br, addDias, telLink } from './util.js';
 import * as M from './modelo.js';
@@ -6,6 +6,7 @@ import * as A from './alimentos.js';
 import { consultaBase, prescricao, temVeg } from './telas/pdf.js';
 import { criarNuvem, configurado, emailDoNumero } from '../paciente/nuvem.js';
 import { URL_APP } from '../paciente/config.js';
+import { PERGUNTAS, legivel } from '../paciente/perguntas.js';
 
 export { configurado };
 export const N = criarNuvem('shark-consultorio');
@@ -69,13 +70,15 @@ export async function apagarDaInternet(id) {
 
 // ---------- o que volta ----------
 // estado.pac[id] = { entrou, convite (vencimento), enviado }. Só na memória: a verdade está no banco.
-export const estado = { pac: {}, pronto: false, buscando: null, erro: '' };
+export const estado = { pac: {}, pronto: false, em: 0, recados: null, buscando: null, erro: '' };
 export function buscar() {
   if (!conectado()) return Promise.resolve();
   return (estado.buscando ||= (async () => {
     try {
       const desde = addDias(hoje(), -120);
       const [ps, cs, ls, ms] = await Promise.all([N.lerTudo('pacientes?select=id,user_id&order=id'), N.lerTudo('convites?select=paciente_id,expira_em&order=paciente_id'), N.lerTudo('liberado?select=paciente_id,enviado_em&order=paciente_id'), N.lerTudo(`marcas?select=paciente_id,item,dia&dia=gte.${desde}&order=paciente_id,item,dia`)]);
+      // O check-in é um segundo script do banco: sem ele, o resto continua funcionando.
+      const cks = await N.lerTudo(`checkins?select=paciente_id,semana,respostas,criado_em&semana=gte.${desde}&order=paciente_id,semana`).catch((e) => { if (e.status === 404) return null; throw e; });
       const pac = {}; for (const x of ps) pac[x.id] = { entrou: !!x.user_id };
       for (const x of cs) if (pac[x.paciente_id]) pac[x.paciente_id].convite = x.expira_em;
       for (const x of ls) if (pac[x.paciente_id]) pac[x.paciente_id].enviado = x.enviado_em;
@@ -85,10 +88,49 @@ export function buscar() {
       for (const [pid, itens] of Object.entries(a.marcas)) for (const [item, dias] of Object.entries(itens)) { const velhas = dias.filter((d) => d < desde); if (velhas.length) (junto[pid] ||= {})[item] = velhas; }
       for (const [pid, itens] of Object.entries(novas)) for (const [item, dias] of Object.entries(itens)) (junto[pid] ||= {})[item] = [...(junto[pid]?.[item] || []), ...dias];
       if (JSON.stringify(junto) !== antes) { a.marcas = junto; salvar(); }
-      Object.assign(estado, { pac, pronto: true, erro: '' });
+      if (cks && guardarCheckins(cks)) salvar();
+      Object.assign(estado, { pac, pronto: true, em: Date.now(), temCheckin: !!cks, erro: '' });
     } catch (e) { estado.erro = e.message; } finally { estado.buscando = null; }
   })());
 }
+// Resumo curto do check-in para a cola da consulta. As respostas inteiras ficam na aba Check-ins.
+function resumoCheckin(r) {
+  const v = Object.fromEntries(PERGUNTAS.map((q) => [q.k, legivel(q, r[q.k])])), min = (s) => s.toLowerCase(), sem = (s, x) => (s && s !== x ? min(s) : '');
+  const junta = (l) => l.filter(Boolean).join(' · ');
+  const momento = sem(v.momento, 'Não se aplica'), falta = sem(v.falta, 'Não faltei'), trilho = sem(v.trilho, 'Nada'), refeicao = sem(v.refeicao, 'Nenhuma');
+  return [
+    junta([v.semana && `Semana: ${min(v.semana)}`, v.adesao && `adesão ${v.adesao}`, v.saidas && (v.saidas === '0' ? 'não saiu do plano' : `saiu do plano ${v.saidas}x${momento ? ` (${momento})` : ''}`), refeicao && `mais difícil: ${refeicao}`]),
+    junta([v.treinos && (v.treinos === '0' ? 'Não treinou' : `Treinou ${v.treinos}x`), falta && `faltou por: ${falta}`]),
+    junta([v.sono && `Sono ${min(v.sono)}`, v.energia && `energia ${v.energia}`, v.estresse && `estresse ${v.estresse}`, v.motivacao && `motivação ${v.motivacao}`]),
+    trilho && `Tirou do trilho: ${trilho}`, v.funcionou && `Funcionou: ${v.funcionou}`, v.contar && `Quis contar: ${v.contar}`
+  ].filter(Boolean);
+}
+// Cada check-in vira um feedback da semana, com o resumo na cola da próxima consulta. Devolve se algo mudou.
+function guardarCheckins(cks) {
+  let mudou = false;
+  for (const c of cks) {
+    if (!M.paciente(c.paciente_id)) continue;
+    const pontos = resumoCheckin(c.respostas);
+    const d = new Date(c.criado_em), data = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const novo = { id: `app:${c.paciente_id}:${c.semana}`, pacienteId: c.paciente_id, data, semana: c.semana, texto: pontos.join('\n'), pontos, respostas: c.respostas };
+    const i = S.db.feedbacks.findIndex((f) => f.id === novo.id);
+    if (i < 0) S.db.feedbacks.push(novo); else if (JSON.stringify(S.db.feedbacks[i]) !== JSON.stringify(novo)) S.db.feedbacks[i] = novo; else continue;
+    mudou = true;
+  }
+  return mudou;
+}
+// Check-in que responde ao pedido desta semana: o da semana que passou ou o que já veio adiantado.
+export const checkinDe = (id, segunda) => S.db.feedbacks.find((f) => f.pacienteId === id && f.semana >= addDias(segunda, -7));
+
+// ---------- recados ----------
+export const lerRecados = (id) => N.ler(`recados?select=id,texto,criado_em,lido_em&paciente_id=eq.${encodeURIComponent(id)}&order=criado_em.desc&limit=5`);
+export const mandarRecado = (id, texto) => N.inserir('recados', { paciente_id: id, texto });
+export const apagarRecado = (rid) => N.apagar(`recados?id=eq.${rid}`);
+export function marcasDaSemana(id) {
+  const desde = addDias(hoje(), -6), nomes = new Map(M.consultasDe(id).flatMap((c) => M.pontosDe(c)).map((x) => [`d:${x.id}`.slice(0, 300), x.t]));
+  return Object.entries(S.db.app?.marcas?.[id] || {}).map(([item, dias]) => ({ t: nomes.get(item) || (item.startsWith('r:') ? item[2].toUpperCase() + item.slice(3) : ''), n: dias.filter((d) => d >= desde).length })).filter((x) => x.t && x.n).sort((a, b) => b.n - a.n);
+}
+
 export function textoMarcas(id, ponto, desde = '') {
   const dias = (S.db.app?.marcas?.[id]?.[`d:${ponto.id}`.slice(0, 300)] || []).filter((d) => d >= desde);
   return dias.length ? `marcou em ${dias.length} ${dias.length === 1 ? 'dia' : 'dias'}, último ${br(dias.reduce((a, b) => (a > b ? a : b)))}` : '';
