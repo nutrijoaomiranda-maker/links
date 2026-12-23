@@ -1,6 +1,6 @@
 {
-  "name": "Central de Treino",
-  "short_name": "Treino",
+  "name": "Shark Treino",
+  "short_name": "Shark Treino",
   "description": "Treino do dia com força, WOD e finalizador, timers e histórico.",
   "lang": "pt-BR",
   "start_url": "./",
